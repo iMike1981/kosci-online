@@ -3982,7 +3982,7 @@ if(typeof module!=='undefined')module.exports=api;else root.Kosci=api;
 // On for everyone since v30. ?gsi=0 hides it on this device (remembered), ?gsi=1 shows it again.
 const GSI_CFG={on:true,authDomain:''};
 // human-readable release shown in menu footer, Account tab and feedback: small fixes 1.41, 1.42…; feature releases jump to round numbers 1.40, 1.50…
-const APP_VER='2.62';
+const APP_VER='2.63';
 function appVerTxt(){let d='';try{const v=String(APP_VERSION);const dt=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),12));d=dt.toLocaleDateString({en:'en-GB',de:'de-DE',es:'es-ES'}[LANG]||'pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'})}catch(e){}
  let tw=false;try{tw=gsiInApp()}catch(e){}return 'v'+APP_VER+(d?' · '+d:'')+(tw?' · Google Play':'')}
 function appVerHTML(){return '<p class="vcount vver" translate="no">'+esc(appVerTxt())+'</p>'}
@@ -4474,7 +4474,7 @@ function applyLook(){document.querySelectorAll('#dice .die').forEach((d,i)=>{let
  d.style.setProperty('--lx',x.toFixed(1)+'px');d.style.setProperty('--ly',y.toFixed(1)+'px')})}
 setInterval(()=>{if(!animOn||document.hidden)return;const i=Math.floor(Math.random()*6);LOOK[i]=Math.random()<.3?[0,0]:[Math.random()*4.4-2.2,Math.random()*3-1.5];applyLook()},700);
 let raf=0;addEventListener('pointermove',e=>{if(!animOn||e.pointerType!=='mouse')return;ptr=[e.clientX,e.clientY];ptrT=Date.now();if(!raf)raf=requestAnimationFrame(()=>{raf=0;applyLook()})},{passive:true});
-const APP_VERSION='202611292153';
+const APP_VERSION='202611300937';
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
 async function checkVersion(){try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/APP_VERSION='(\d+)'/);
  if(m&&m[1]!==APP_VERSION&&m[1]>APP_VERSION){if(!sessionStorage['kreload_'+m[1]]){sessionStorage['kreload_'+m[1]]=1;const q=new URLSearchParams(location.search);q.set('r',m[1]);location.replace(location.pathname+'?'+q)}
@@ -6197,7 +6197,7 @@ window.__v241={pigUI,pigChip};
  // --- my season XP (only XP from finished games) ---
  function mine(){let o;try{o=JSON.parse(LS('kszx')||'null')}catch(e){}const m=mk();if(!o||o.m!==m||!(o.x>=0))o={m,x:0};return o}
  window.szMine=()=>mine().x;
- function add(d){const o=mine();o.x=Math.min(MAXS,o.x+Math.floor(d));LS('kszx',JSON.stringify(o));PEND=true;pub()}
+ function add(d){const o=mine();o.x=Math.min(MAXS,o.x+Math.floor(d));LS('kszx',JSON.stringify(o));try{const p=myEntry();if(p)LS('kszpend',JSON.stringify(p))}catch(e){}PEND=true;pub()}
  window.szAdd=add;
  if(typeof achScan==='function'){const _as=achScan;achScan=function(){let b=0;try{b=pxXP()}catch(e){}const r=_as.apply(this,arguments);try{const d=pxXP()-b;if(d>0&&d<5000)add(d)}catch(e){}return r}}
  // --- board data ---
@@ -6209,10 +6209,10 @@ window.__v241={pigUI,pigChip};
   /* 2.62: the same device may sit on several brokers – keep its newest entry */
   let best=null;for(const k in S_){const v=S_[k];if(!best||v.t>best.t||(v.t===best.t&&v.s>best.s))best=v}if(best)BD[M][K_]=best;else delete BD[M][K_];refresh()}
  /* 2.62: season entries live as retained messages on whichever broker each player's menu used, so read all 3 brokers while the ranking is open and copy my own entry to all of them */
- const SRC={},XS={};let xKeep=0,xLast=0,xCloseT=0,xWant=new Set();
+ const SRC={},XS={};let LASTP=null,xKeep=0,xLast=0,xCloseT=0,xWant=new Set();
  function xUrls(){let h='';try{h=hsU}catch(e){}return SERVERS.map(s=>s[0]).filter(u=>u!==h)}
  function myEntry(){const o=mine();if(!(o.x>0))return null;let n='';try{n=(typeof me!=='undefined'&&me)||LS('kname')||''}catch(e){}const e={n:hsClean(n),s:o.x,l:pfLvNow(),t:now()};try{const f=pfEqFr();if(f)e.f=f}catch(x){}const u=login();if(u)e.u=u;return [SZ+o.m+'/'+dev(),JSON.stringify(e)]}
- function xPubTo(c){try{const p=myEntry();if(p&&c&&c.connected)c.publish(p[0],p[1],{qos:1,retain:true})}catch(e){}}
+ function xPubTo(c){try{if(!c||!c.connected)return;const L=LASTP||[myEntry()].filter(Boolean);L.forEach(p=>c.publish(p[0],p[1],{qos:1,retain:true}))}catch(e){}}
  function xOpen(keep){clearTimeout(xCloseT);if(keep)xKeep=1;const us=xUrls();
   for(const u in XS)if(!us.includes(u)){try{XS[u].end(true)}catch(e){}delete XS[u]}
   us.forEach(u=>{if(XS[u])return;const o=(SERVERS.find(s=>s[0]===u)||[u,{}])[1];let c;try{c=mqtt.connect(u,Object.assign({connectTimeout:12000,reconnectPeriod:8000,clientId:'z'+Math.random().toString(16).slice(2,10)},o))}catch(e){return}XS[u]=c;
@@ -6221,22 +6221,22 @@ window.__v241={pigUI,pigChip};
   if(!xKeep)xCloseT=setTimeout(xClose,6000)}
  function xWatch(M){xWant.add(M);xOpen(true);for(const u in XS){const c=XS[u];try{if(c.connected)c.subscribe(SZ+M+'/+',{qos:1})}catch(e){}}}
  function xClose(){clearTimeout(xCloseT);xKeep=0;xWant.clear();for(const u in XS){try{XS[u].end(true)}catch(e){}delete XS[u]}}
- function xSoon(){const t=Date.now();if(t-xLast<5*60e3)return;xLast=t;if(Object.keys(XS).length){for(const u in XS)xPubTo(XS[u])}else xOpen(false)}
- window.__v262={SRC,XS,xOpen,xClose,xWatch,xUrls,TOP:10};
+ function xSoon(){xLast=Date.now();if(Object.keys(XS).length){for(const u in XS)xPubTo(XS[u])}else xOpen(false)}
+ window.__v262={SRC,XS,xOpen,xClose,xWatch,xUrls,TOP:10,LASTP:()=>LASTP};
  window.szMsg=onMsg;
  window.szBoard=function(M){const g={};Object.values(BD[M]||{}).forEach(e=>{const id=e.u?'u:'+e.u.toLowerCase():'d:'+e.k;const o=g[id];if(!o)g[id]=Object.assign({id,ks:[e.k]},e);else{o.s=Math.min(MAXS,o.s+e.s);o.ks.push(e.k);if(e.t>o.t){o.n=e.n;o.l=e.l;o.f=e.f;o.t=e.t}}});
   const me_=dev(),L=Object.values(g).filter(e=>e.s>0).sort((a,b)=>b.s-a.s||a.t-b.t);L.forEach((e,i)=>{e.r=i+1;e.me=e.ks.includes(me_)});return L};
  const subM=new Set();function sub(M){subM.add(M);try{if(hsCli&&hsCli.connected)hsCli.subscribe(SZ+M+'/+',{qos:1})}catch(e){}}
- function pub(){if(!PEND)return;try{if(!hsCli||!hsCli.connected)return;const o=mine();let n='';try{n=(typeof me!=='undefined'&&me)||LS('kname')||''}catch(e){}
-  const e={n:hsClean(n),s:o.x,l:pfLvNow(),t:now()};const f=pfEqFr();if(f)e.f=f;const u=login();if(u)e.u=u;hsCli.publish(SZ+o.m+'/'+dev(),JSON.stringify(e),{qos:1,retain:true});PEND=false;onMsg(SZ+o.m+'/'+dev(),JSON.stringify(e));try{xSoon()}catch(x){}}catch(x){}}
+ function pub(){if(!PEND)return;try{if(!hsCli||!hsCli.connected)return;const L=[];let pp=null;try{pp=JSON.parse(LS('kszpend')||'null')}catch(e){}const c=myEntry();
+  if(Array.isArray(pp)&&pp.length===2&&typeof pp[0]==='string'&&typeof pp[1]==='string'&&pp[0].indexOf(SZ)===0&&!(c&&c[0]===pp[0]))L.push(pp);if(c)L.push(c);L.forEach(p=>{hsCli.publish(p[0],p[1],{qos:1,retain:true});onMsg(p[0],p[1])});PEND=false;LS('kszpend',null);if(L.length){LASTP=L;try{xSoon()}catch(x){}}}catch(x){}}
  window.szPub=()=>{PEND=true;pub()};
  function attach(){try{if(typeof hsCli==='undefined'||!hsCli||hsCli===att)return;att=hsCli;const c=hsCli;c.on('message',(t,m)=>{let u='h';try{u=hsU}catch(x){}onMsg(t,m,u)});c.on('connect',()=>{subM.forEach(M=>sub(M));pub()});if(c.connected){subM.forEach(M=>sub(M));pub()}}catch(e){}}
  // --- end-of-season awards (checked once per finished season) ---
- let chkT=0;function award(){const P=prevMk(mk());if(LS('kszchk')===P)return;sub(P);if(!chkT)chkT=setTimeout(()=>{chkT=0;try{if(!GOT[P]&&!(hsCli&&hsCli.connected))return;const L=szBoard(P),me_=L.find(e=>e.me);LS('kszchk',P);
+ let chkT=0;function award(){const P=prevMk(mk());if(LS('kszchk')===P)return;sub(P);if(chkT&&award.P!==P){clearTimeout(chkT);chkT=0}if(!chkT){award.P=P;try{xWatch(P)}catch(e){}chkT=setTimeout(()=>{chkT=0;const xc=()=>{try{if(!VIEW)xClose()}catch(e){}};try{if(!GOT[P]&&!(hsCli&&hsCli.connected)){xc();return}const L=szBoard(P),me_=L.find(e=>e.me);LS('kszchk',P);
    if(me_&&me_.r<=3){let w=[];try{w=JSON.parse(LS('kszw')||'[]')}catch(e){}if(!Array.isArray(w))w=[];if(!w.some(x=>x.m===P)){w.push({m:P,r:me_.r,s:me_.s});LS('kszw',JSON.stringify(w.slice(-60)));
-    try{toast(zt('won',{m:szName(P)+' · '+mName(P),r:me_.r}))}catch(e){}try{window.fxSig&&fxSig('fan');window.fxHap&&fxHap('lvl')}catch(e){}try{accDirty()}catch(e){}}}}catch(e){}},8000)}
+    try{toast(zt('won',{m:szName(P)+' · '+mName(P),r:me_.r}))}catch(e){}try{window.fxSig&&fxSig('fan');window.fxHap&&fxHap('lvl')}catch(e){}try{accDirty()}catch(e){}}}}catch(e){}xc()},12000)}}
  window.szAward=award;
- let curM=mk();function tick(){attach();const m=mk();if(m!==curM){curM=m;PEND=mine().x>0;}sub(m);award();btn()}
+ let curM=mk();function tick(){attach();const m=mk();if(m!==curM){curM=m;PEND=mine().x>0||!!LS('kszpend');}sub(m);award();btn()}
  // --- UI: menu button + overlay ---
  function btn(){const hb=$('hsbtn');if(!hb)return;let b=$('szbtn');if(!b){b=document.createElement('button');b.id='szbtn';b.className='alt abtn';b.innerHTML='<span class="ai">'+szIcon(mk())+'</span><span class="szl"></span><small class="szcd"></small>';hb.after(b);b.onclick=()=>szOpen()}
   try{b.querySelector('.ai').textContent=szIcon(mk())}catch(e){}b.querySelector('.szl').textContent=zt('btn');b.querySelector('.szcd').textContent=szLeft();b.setAttribute('aria-label',zt('btn')+' – '+zt('ends',{t:szLeft()}))}
@@ -6259,7 +6259,7 @@ window.__v241={pigUI,pigChip};
  window.szClose=function(){const o=$('szov');if(o){o.hidden=true;o.innerHTML=''}VIEW=null;try{xClose()}catch(e){}try{$('szbtn').focus()}catch(e){}};
  let rT=0;function refresh(){if(!VIEW)return;clearTimeout(rT);rT=setTimeout(()=>{const o=$('szov');if(o&&!o.hidden&&VIEW){const f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.m:null;o.innerHTML=szHTML(VIEW);if(f)try{o.querySelector('[data-m="'+f+'"]').focus()}catch(e){}}},120)}
  if(typeof applyLang2==='function'){const _al=applyLang2;applyLang2=function(){const r=_al.apply(this,arguments);try{btn();if(VIEW)refresh()}catch(e){}return r}}
- tick();setInterval(()=>{try{tick()}catch(e){}},30000);setTimeout(()=>{try{attach();pub()}catch(e){}},2500);
+ window.szTick=tick;tick();setInterval(()=>{try{tick()}catch(e){}},30000);setTimeout(()=>{try{attach();pub()}catch(e){}},2500);
 })();
 
 // ---- fx_tut.js ----
@@ -9631,11 +9631,13 @@ function onMsg(tp,m){if(typeof tp!=='string'||tp.indexOf(DLT)!==0)return;const r
 let rfT=0;function refresh(){clearTimeout(rfT);rfT=setTimeout(()=>{try{const o=$('rov');if(o&&!o.hidden&&o.dataset.hs&&HSM==='duel')openHS()}catch(e){}try{if(S&&!S.G&&S.mode==='duel'&&!$('lobby').hidden)lobUI()}catch(e){}try{if(G&&isDuel(G))barUI()}catch(e){}},120)}
 function subAll(){try{if(!hsCli||!hsCli.connected)return;const sc=scopes();Object.values(sc).forEach(s=>{const tp=DLT+s+'/+';if(!subd[tp]){subd[tp]=1;hsCli.subscribe(tp,{qos:1})}});
   Object.keys(subd).forEach(tp=>{if(!Object.values(sc).some(s=>DLT+s+'/+'===tp)){try{hsCli.unsubscribe(tp)}catch(e){}delete subd[tp]}})}catch(e){}}
-let PEND=true;function pub(){if(!PEND)return;try{if(!hsCli||!hsCli.connected)return;const o=myW(),sc=scopes(),d=dev();
-  [[sc.a,o.a],[sc.m,o.m],[sc.w,o.wk]].forEach(([s,v])=>{if(v.w>0)hsCli.publish(DLT+s+'/'+d,JSON.stringify(myEntry(v.w,v.t)),{qos:1,retain:true})});PEND=false}catch(e){}}
+function xpubAll(L){try{if(!L||!L.length)return;let h='';try{h=hsU}catch(e){}SERVERS.forEach(([u,o])=>{if(u===h)return;let c;try{c=mqtt.connect(u,Object.assign({connectTimeout:12000,reconnectPeriod:0,clientId:'y'+Math.random().toString(16).slice(2,10)},o))}catch(e){return}const kill=setTimeout(()=>{try{c.end(true)}catch(e){}},16000);c.on('connect',()=>{L.forEach(p=>{try{c.publish(p[0],p[1],{qos:1,retain:true})}catch(e){}});setTimeout(()=>{clearTimeout(kill);try{c.end()}catch(e){}},1500)});c.on('error',()=>{})})}catch(e){}}
+function dlList(){const o=myW(),sc=scopes(),d=dev(),L=[];[[sc.a,o.a],[sc.m,o.m],[sc.w,o.wk]].forEach(([s,v])=>{if(v.w>0)L.push([DLT+s+'/'+d,JSON.stringify(myEntry(v.w,v.t))])});return L}
+let PEND=true;function pub(){if(!PEND)return;try{if(!hsCli||!hsCli.connected)return;let pp=[];try{pp=JSON.parse(LS('kdlpend')||'[]')}catch(e){}if(!Array.isArray(pp))pp=[];const L=dlList();
+  pp.forEach(p=>{if(Array.isArray(p)&&p.length===2&&typeof p[0]==='string'&&typeof p[1]==='string'&&p[0].indexOf(DLT)===0&&!L.some(x=>x[0]===p[0]))L.unshift(p)});L.forEach(p=>hsCli.publish(p[0],p[1],{qos:1,retain:true}));PEND=false;LS('kdlpend',null);xpubAll(L)}catch(e){}}
 function attach(){try{if(typeof hsCli==='undefined'||!hsCli||hsCli===att)return;att=hsCli;subd={};const c=hsCli;c.on('message',onMsg);c.on('connect',()=>{subd={};subAll();pub()});if(c.connected){subAll();pub()}}catch(e){}}
 setInterval(()=>{attach();subAll()},2000);setTimeout(attach,300);
-function addWin(gid){const o=myW();if(o.g.includes(gid))return false;const t=now();o.g.push(gid);o.a.w++;o.a.t=t;o.m.w++;o.m.t=t;o.wk.w++;o.wk.t=t;LS('kdlw',JSON.stringify(o));PEND=true;pub();return true}
+function addWin(gid){const o=myW();if(o.g.includes(gid))return false;const t=now();o.g.push(gid);o.a.w++;o.a.t=t;o.m.w++;o.m.t=t;o.wk.w++;o.wk.t=t;LS('kdlw',JSON.stringify(o));try{LS('kdlpend',JSON.stringify(dlList()))}catch(e){}PEND=true;pub();return true}
 
 /* ---------- game end: duel win (XP + boards) ---------- */
 function result(g){if(!isDuel(g)||g.phase!=='end'||g.players.length!==2||g.players.some(p=>p.left||!K.done(p,K.ndOf(g))))return null;const T=g.players.map(p=>K.totals(p.sheet,K.ndOf(g)).total);if(T[0]===T[1])return {tie:true,T};const w=T[0]>T[1]?0:1;return {w,n:g.players[w].name,T}}
