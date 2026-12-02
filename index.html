@@ -3982,7 +3982,7 @@ if(typeof module!=='undefined')module.exports=api;else root.Kosci=api;
 // On for everyone since v30. ?gsi=0 hides it on this device (remembered), ?gsi=1 shows it again.
 const GSI_CFG={on:true,authDomain:''};
 // human-readable release shown in menu footer, Account tab and feedback: small fixes 1.41, 1.42…; feature releases jump to round numbers 1.40, 1.50…
-const APP_VER='3.00';
+const APP_VER='3.01';
 function appVerTxt(){let d='';try{const v=String(APP_VERSION);const dt=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),12));d=dt.toLocaleDateString({en:'en-GB',de:'de-DE',es:'es-ES'}[LANG]||'pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'})}catch(e){}
  let tw=false;try{tw=gsiInApp()}catch(e){}return 'v'+APP_VER+(d?' · '+d:'')+(tw?' · Google Play':'')}
 function appVerHTML(){return '<p class="vcount vver" translate="no">'+esc(appVerTxt())+'</p>'}
@@ -4179,8 +4179,8 @@ function pfAvFr(avk,fr,cls,id){const a=avk?avHTML(avk,cls||'avb'):'<span class="
 function pfFmtTime(s){s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' h '+m+' min':m+' min'}
 function pfFav(cp){let bk='',bv=0;for(const k in cp||{})if(cp[k]>bv){bv=cp[k];bk=k}return bk?{k:bk,p:bv}:null}
 function pfHead(o){// o:{n,login,av,fr,ti,lv,xp,cc,me}
- const L=pfLevel(o.xp);const lv=o.lv||L.lv;return '<div class="pfhead lt'+pfRank(lv)+(lv>=PF_MAXLV?' lv100':'')+'"><div class="pfav">'+pfAvFr(o.av,o.fr,'avb',o.me?'accavbig':'')+'</div><div class="pfid"><div class="pfnm">'+(o.cc?flagHTML(o.cc):'')+'<b'+(o.me?' id="accpn"':'')+'>'+esc(o.n||'?')+'</b></div>'+
-  '<div class="pfti">'+esc(o.ti||pfRankName(lv))+'</div>'+(o.login?'<small class="pflg">@<span'+(o.me?' id="acclogin"':'')+'>'+esc(o.login)+'</span></small>':'')+'</div><div class="pflv">'+pfBadge(lv,'lvbig')+'<small>'+esc(pfRankName(lv))+'</small></div></div>'+(o.xp!=null?pfXPBar(o.xp,true):'')}
+ const L=pfLevel(o.xp);const unk=!o.lv&&o.xp==null;const lv=o.lv||L.lv;return '<div class="pfhead lt'+pfRank(lv)+(unk?' pfunk':'')+(lv>=PF_MAXLV&&!unk?' lv100':'')+'"><div class="pfav">'+pfAvFr(o.av,o.fr,'avb',o.me?'accavbig':'')+'</div><div class="pfid"><div class="pfnm">'+(o.cc?flagHTML(o.cc):'')+'<b'+(o.me?' id="accpn"':'')+'>'+esc(o.n||'?')+'</b></div>'+
+  (unk&&!o.ti?'':'<div class="pfti">'+esc(o.ti||pfRankName(lv))+'</div>')+(o.login?'<small class="pflg">@<span'+(o.me?' id="acclogin"':'')+'>'+esc(o.login)+'</span></small>':'')+'</div>'+(unk?'':'<div class="pflv">'+pfBadge(lv,'lvbig')+'<small>'+esc(pfRankName(lv))+'</small></div>')+'</div>'+(o.xp!=null?pfXPBar(o.xp,true):'')}
 function pfMyHead(){const xp0=pxXP(),L0=pfLevel(xp0),xp=PF_PREV100?Math.max(xp0,pfXpFor(PF_MAXLV)):xp0,L=PF_PREV100?pfLevel(xp):L0;let av='';try{av=MYAV}catch(e){}let n='';try{n=PN||ACL||(localStorage.kname||'')}catch(e){}let cc='';try{cc=hsCC(myCC)||''}catch(e){}
  return pfHead({n:n||'?',login:(typeof ACL!=='undefined'&&ACL)||'',av,fr:pfEqFr(),ti:pfEqTi(L.lv),lv:L.lv,xp,cc,me:!!(typeof ACL!=='undefined'&&ACL)})}
 function pfTiles(a){return '<div class="pfst">'+a.filter(Boolean).map(([i,v,k])=>'<div><span>'+i+'</span><b>'+v+'</b><small>'+esc(pt(k))+'</small></div>').join('')+'</div>'}
@@ -4474,7 +4474,7 @@ function applyLook(){document.querySelectorAll('#dice .die').forEach((d,i)=>{let
  d.style.setProperty('--lx',x.toFixed(1)+'px');d.style.setProperty('--ly',y.toFixed(1)+'px')})}
 setInterval(()=>{if(!animOn||document.hidden)return;const i=Math.floor(Math.random()*6);LOOK[i]=Math.random()<.3?[0,0]:[Math.random()*4.4-2.2,Math.random()*3-1.5];applyLook()},700);
 let raf=0;addEventListener('pointermove',e=>{if(!animOn||e.pointerType!=='mouse')return;ptr=[e.clientX,e.clientY];ptrT=Date.now();if(!raf)raf=requestAnimationFrame(()=>{raf=0;applyLook()})},{passive:true});
-const APP_VERSION='202612021521';
+const APP_VERSION='202612021747';
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
 async function checkVersion(){try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/APP_VERSION='(\d+)'/);
  if(m&&m[1]!==APP_VERSION&&m[1]>APP_VERSION){if(!sessionStorage['kreload_'+m[1]]){sessionStorage['kreload_'+m[1]]=1;const q=new URLSearchParams(location.search);q.set('r',m[1]);location.replace(location.pathname+'?'+q)}
@@ -10534,8 +10534,8 @@ function onMsg(tp,m){tp=String(tp);if(tp.indexOf(LT)!==0)return;const c=tp.slice
  if(raw.length>600)return;let e;try{e=JSON.parse(raw)}catch(x){return}if(!valid(e,c))return;
  const now=Date.now(),live=now-subAt>3000;
  if(!live&&now-e.t>DEAD){if(cleaned<10&&subC&&subC.connected){cleaned++;try{subC.publish(tp,'',{qos:1,retain:true})}catch(x){}}delete DIR[c];return}
- DIR[c]={e,rcv:now,live};draw()}
-function fresh(o,now){return now-o.e.t<TTL||(o.live&&now-o.rcv<TTL)}
+ const p0=DIR[c];DIR[c]={e,rcv:now,live:live&&!(p0&&p0.e.t===e.t)};draw()}
+function fresh(o,now){const g=window.__rmGone&&window.__rmGone[o.e.c],gt=window.__rmGoneT&&window.__rmGoneT[o.e.c];if(g&&(g>=o.rcv||(gt!=null&&o.e.t<=gt)))return false;const a=now-o.e.t;return (a<TTL&&a>-TTL)||(o.live&&now-o.rcv<TTL)}
 function rooms(){const now=Date.now(),me0=dev(),best={};
  Object.keys(DIR).forEach(c=>{const o=DIR[c];if(!fresh(o,now)){if(now-o.rcv>DEAD)delete DIR[c];return}const e=o.e;if(e.n>=e.x||(ROOM&&e.c===ROOM)||e.d===me0)return;const k=e.d?'d:'+e.d:'c:'+e.c;if(!best[k]||best[k].e.t<e.t)best[k]=o});
  return Object.values(best).map(o=>o.e).sort((a,b)=>((b.l===LANG)-(a.l===LANG))||((b.n/b.x)-(a.n/a.x))||(b.t-a.t))}
@@ -12241,6 +12241,78 @@ function rulesTabs(tab){const o=$('rov');if(!o||o.dataset.hs)return;const head=o
 {const _or=openRules;openRules=function(tab){try{delete $('rov').dataset.hs}catch(e){}const r=_or.apply(this,arguments);try{rulesTabs(typeof tab==='string'?tab:'main')}catch(e){console.warn('v300 rules',e)}return r}}
 window.__v300r={rulesTabs,specHTML,RORD};
 
+})();
+</script>
+<style id="v301bcss">#lobby .lobnav.lobnav2{display:flex;flex-wrap:nowrap;gap:10px;align-items:stretch;margin-top:0}
+#lobby .lobnav.lobnav2 #lobmenu{flex:0 0 auto;min-width:0!important;width:auto!important}
+#lobby .lobnav.lobnav2 #go{flex:1 1 0;width:auto!important;min-width:0!important;max-width:none;min-height:44px;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:800;box-sizing:border-box}
+#lobby .lobnav.lobnav2 #go::before{content:"▶";font-size:.85em;line-height:1}
+#lobby .lobnav.lobnav2 #go[hidden]{display:none!important}
+#lobby #hostctl.v301e{display:none}
+.pfhead.pfunk .pfid{flex:1 1 auto}
+</style>
+<script id="v301b">(function(){"use strict";
+/* 3.01 rooms: a join first finds which broker really holds the table (all brokers in parallel, read-only subscribe),
+   then connects there. Dead/unreachable tables give a clear message instead of an endless "Szukam pokoju…". */
+const RX={pl:{look:'Szukam stołu {c}…',gone:'Stół {c} jest już niedostępny – gospodarz go zamknął albo stracił połączenie. Wybierz inny stół albo załóż nowy.',unr:'Nie udało się połączyć z serwerem stołu {c}. Sprawdź internet i spróbuj ponownie.'},
+ en:{look:'Looking for table {c}…',gone:'Table {c} is no longer available – the host closed it or lost connection. Pick another table or start a new one.',unr:'Could not reach the server of table {c}. Check your connection and try again.'},
+ de:{look:'Suche Tisch {c}…',gone:'Tisch {c} ist nicht mehr verfügbar – der Gastgeber hat ihn geschlossen oder die Verbindung verloren. Wähle einen anderen Tisch oder eröffne einen neuen.',unr:'Der Server von Tisch {c} ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.'},
+ es:{look:'Buscando la mesa {c}…',gone:'La mesa {c} ya no está disponible: el anfitrión la cerró o perdió la conexión. Elige otra mesa o crea una nueva.',unr:'No se pudo conectar con el servidor de la mesa {c}. Revisa tu conexión e inténtalo de nuevo.'}};
+function rx(k,c){const L=(typeof LANG!=='undefined'&&RX[LANG])?LANG:'en';return RX[L][k].replace('{c}',c)}
+const GONE=window.__rmGone=window.__rmGone||{},GONET=window.__rmGoneT=window.__rmGoneT||{};
+const WAIT=2500,CAP=12000;
+function probe(code,hint){return new Promise(res=>{const T='kosci-mk-v2/'+code+'/state',CL=[];let done=false,ans=0,reach=0;const n=SERVERS.length;
+ const fin=r=>{if(done)return;done=true;clearTimeout(cap);CL.forEach(c=>{try{c.removeAllListeners();c.end(true)}catch(e){}});res(r)};
+ const cap=setTimeout(()=>fin({i:-1,reach}),CAP);
+ SERVERS.forEach(([u,o],i)=>{let c;try{c=mqtt.connect(u,Object.assign({connectTimeout:10000,reconnectPeriod:0,clean:true,clientId:'q'+Math.random().toString(16).slice(2,10)},o))}catch(e){ans++;return}CL.push(c);let empty=null;
+  c.on('message',(tp,m)=>{if(String(tp)!==T)return;const s=String(m==null?'':m);if(!s)return;let d;try{d=JSON.parse(s)}catch(e){return}if(d&&typeof d==='object'&&Array.isArray(d.lobby)&&typeof d.host==='string'){clearTimeout(empty);fin({i,d,reach:reach+1})}});
+  c.on('error',()=>{});
+  c.on('connect',()=>{if(done)return;reach++;try{c.subscribe(T,{qos:1},()=>{empty=setTimeout(()=>{if(++ans>=n)fin({i:-1,reach})},WAIT)})}catch(e){if(++ans>=n)fin({i:-1,reach})}})})})}
+let busy='';
+function dropPending(){try{clearTimeout(joinTimer)}catch(e){}try{if(ROOM&&!S&&cli){const o=cli;cli=null;o.removeAllListeners();o.end(true)}}catch(e){}}
+const _er=enterRoom;
+enterRoom=function(c,create){
+ dropPending();
+ if(create||(typeof TW!=='undefined'&&TW)||window.__noProbe){busy='';return _er.apply(this,arguments)}
+ const code=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!code)return _er.apply(this,arguments);
+ if(busy===code)return;busy=code;
+ const hint=(typeof window.__srvHint==='number'&&window.__srvHint>=0)?window.__srvHint:null;window.__srvHint=null;
+ let listed=false;try{listed=!!(window.__v260&&__v260.DIR[code])}catch(e){}
+ const msg=$('msg');if(msg)msg.textContent=rx('look',code);
+ probe(code,hint).then(r=>{if(busy!==code)return;busy='';let inRoom=false;try{inRoom=!!ROOM}catch(e){}if(inRoom)return;
+  if(r.i>=0){window.__srvHint=r.i;_er(code,false);return}
+  if(r.reach<SERVERS.length){/* some broker did not answer: the table may live there, so do not call it closed */if(msg)msg.textContent=rx('unr',code);return}
+  GONE[code]=Date.now();try{if(window.__v260){const o=__v260.DIR[code];if(o&&o.e)GONET[code]=o.e.t;delete __v260.DIR[code];__v260.drawNow()}}catch(e){}
+  if(msg)msg.textContent=listed?rx('gone',code):t('noRoom',{c:code})})};
+window.__v301r={probe,rx,GONE,busy:()=>busy};
+})();
+</script>
+<script id="v301b-lobby">(function(){"use strict";
+/* 3.01: the host's start button sits at the top of the room, next to Menu */
+function place(){try{const nav=document.querySelector('#lobby .lobnav'),go=$('go');if(!nav||!go)return;if(go.parentNode!==nav){nav.appendChild(go);nav.classList.add('lobnav2')}
+ const hc=$('hostctl');go.hidden=!!(hc&&hc.hidden);if(hc)hc.classList.add('v301e')}catch(e){}}
+place();
+try{const hc=$('hostctl');if(hc)new MutationObserver(place).observe(hc,{attributes:true,attributeFilter:['hidden']})}catch(e){}
+const _rl=renderLobby;renderLobby=function(){const r=_rl.apply(this,arguments);place();return r};
+window.__v301l={place};
+})();
+</script>
+<script id="v301b-pf">(function(){"use strict";
+/* 3.01 profile cards: real level/title for every player. Every name rendered anywhere with a level or login is remembered;
+   a card fills missing level/login/title from that memory and from the room. Unknown level → no level shown (never "lvl 1 Nowicjusz"). */
+const IX=window.__pfIx=window.__pfIx||{};
+function key(n){return String(n||'').trim().toLowerCase()}
+function note(i){try{if(!i||!i.n)return;const k=key(i.n);if(!k)return;const l=pfLvOk(i.l)||0,u=pfLoginOk(i.u)||'';if(!l&&!u&&!i.f&&!i.t)return;
+ const o=IX[k]||(IX[k]={});if(u&&o.u&&o.u.toLowerCase()!==u.toLowerCase()){IX[k]={u};Object.assign(IX[k],l?{l}:{});return}if(u)o.u=u;if(l&&l>=(o.l||0))o.l=l;if(i.f)o.f=i.f;if(i.t)o.t=i.t}catch(e){}}
+const _pa=pfAttrs;pfAttrs=function(i){note(i);return _pa.apply(this,arguments)};
+function fill(i){if(!i||!i.n)return i;const o=Object.assign({},i);let r={};try{r=pfOf(i.n)||{}}catch(e){}
+ if(r.l||r.u||r.t)note({n:i.n,l:r.l,u:r.u,f:r.f,t:r.t});const x=IX[key(i.n)]||{};
+ const sameU=!o.u||!x.u||x.u.toLowerCase()===String(o.u).toLowerCase();
+ if(!pfLvOk(o.l)&&sameU&&x.l)o.l=x.l;if(!o.u&&x.u)o.u=x.u;if(!o.f&&x.f)o.f=x.f;o.t=sameU?x.t:'';return o}
+const _po=pfOpenCard;pfOpenCard=function(i){let me=false;try{me=pfIsMe(i)}catch(e){}if(me)return _po.apply(this,arguments);const j=fill(i);const r=_po.call(this,j);
+ try{if(j.t){const lv=pfLvOk(j.l)||0;let ti=lv||!/^rk/.test(j.t)?pfTiOf(j.t,lv||1):'';if(!lv&&ti===pfRankName(1))ti='';const el=document.querySelector('#gdv .pfbase .pfti');if(el&&ti)el.textContent=ti;else if(!el&&ti){const id=document.querySelector('#gdv .pfbase .pfid');if(id){const d=document.createElement('div');d.className='pfti';d.textContent=ti;const nm=id.querySelector('.pfnm');nm?nm.after(d):id.appendChild(d)}}}}catch(e){}
+ return r};
+window.__v301p={IX,note,fill};
 })();
 </script>
 </body></html>
