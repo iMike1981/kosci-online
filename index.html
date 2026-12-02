@@ -3982,7 +3982,7 @@ if(typeof module!=='undefined')module.exports=api;else root.Kosci=api;
 // On for everyone since v30. ?gsi=0 hides it on this device (remembered), ?gsi=1 shows it again.
 const GSI_CFG={on:true,authDomain:''};
 // human-readable release shown in menu footer, Account tab and feedback: small fixes 1.41, 1.42…; feature releases jump to round numbers 1.40, 1.50…
-const APP_VER='2.90';
+const APP_VER='3.00';
 function appVerTxt(){let d='';try{const v=String(APP_VERSION);const dt=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),12));d=dt.toLocaleDateString({en:'en-GB',de:'de-DE',es:'es-ES'}[LANG]||'pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'})}catch(e){}
  let tw=false;try{tw=gsiInApp()}catch(e){}return 'v'+APP_VER+(d?' · '+d:'')+(tw?' · Google Play':'')}
 function appVerHTML(){return '<p class="vcount vver" translate="no">'+esc(appVerTxt())+'</p>'}
@@ -4108,7 +4108,7 @@ function pfRankName(L){return (pt('rk')||[])[pfRank(L)]||''}
 const PF_REFXP=150;
 const PF_FRL=1000,PF_FRP=100,PF_SA=1000,PF_CA=500,PF_DW=150;
 function pfXP(c){const n=x=>Math.max(0,Math.floor(+x||0));const ach=(c.ach||[]).reduce((s,id)=>s+(PF_HARD.includes(id)?100:50),0);
- return 25*n(c.g)+40*n(c.w)+15*n(c.p2)+Math.floor((n(c.pts)+n(c.pe))/20)+30*n(c.dd)+ach+60*n(c.twf)+20*n(c.tws)+PF_REFXP*n(c.rf)+PF_FRL*n(c.fl)+PF_FRP*n(c.fp)+PF_SA*n(c.sa)+PF_CA*n(c.ca)+PF_DW*n(c.dw)}
+ return 25*n(c.g)+40*n(c.w)+15*n(c.p2)+Math.floor((n(c.pts)+n(c.pe))/20)+30*n(c.dd)+ach+60*n(c.twf)+20*n(c.tws)+PF_REFXP*n(c.rf)+PF_FRL*n(c.fl)+PF_FRP*n(c.fp)+PF_SA*n(c.sa)+PF_CA*n(c.ca)+PF_DW*n(c.dw)+300*n(c.sp)+300*n(c.cg)}
 // achievement ids, readable before the main script has initialised ACV (boot-time theme check)
 function pfAchU(){try{if(typeof ACV!=='undefined'&&ACV&&ACV.u)return ACV.u}catch(e){}try{const a=JSON.parse(localStorage.kach||'null');return a&&a.u&&typeof a.u==='object'?a.u:{}}catch(e){return {}}}
 function pfLvNow(){try{return pfLevel(pxXP()).lv}catch(e){return +localStorage.kpxlv||1}}
@@ -4126,10 +4126,10 @@ function pfDispLv(lv){return PF_PREV100?PF_MAXLV:lv}
 function pfLvOk(l){l=Math.floor(+l);return l>=1&&l<=PF_MAXLV?l:0}
 // ---- detailed stats (localStorage kpx, synced as users/<uid>.px) ----
 const PF_CATS=['u1','u2','u3','u4','u5','u6','para','dpary','tpary','trojka','dtrojki','mstrit','dstrit','lstrit','general','full','kareta','poker','lord','parz','nparz','szansa'];
-function pxBlank(){return {v:1,c:{pts:0,gp:0,pe:0,bsc:0,p2:0,mp:0,sb:0,cb:0,dd:0,ld:-1,tm:0,rf:0,fl:0,fp:0,sa:0,ca:0,dw:0,ct:{},cp:{}},r:[],lv:0,eq:{fr:'',ti:''},mig:0,gd:[],fk:[]}}
+function pxBlank(){return {v:1,c:{pts:0,gp:0,pe:0,bsc:0,p2:0,mp:0,sb:0,cb:0,dd:0,ld:-1,tm:0,rf:0,fl:0,fp:0,sa:0,ca:0,dw:0,sp:0,cg:0,ct:{},cp:{}},r:[],lv:0,eq:{fr:'',ti:''},mig:0,gd:[],fk:[]}}
 function pxSane(o){const b=pxBlank();if(!o||typeof o!=='object')return b;const n=(x,m)=>typeof x==='number'&&isFinite(x)&&x>=0?Math.min(Math.floor(x),m):0;const c=o.c&&typeof o.c==='object'?o.c:{};
  b.c.gp=n(c.gp,1e6);b.c.pts=Math.min(n(c.pts,2e9),b.c.gp*2000);b.c.pe=n(c.pe,1e6*250);b.c.bsc=n(c.bsc,2000);b.c.mp=Math.min(n(c.mp,1e6),b.c.gp);b.c.p2=Math.min(n(c.p2,1e6),b.c.mp);
- b.c.sb=Math.min(n(c.sb,1e6),b.c.gp);b.c.cb=Math.min(n(c.cb,1e6),b.c.gp);b.c.dd=n(c.dd,99999);b.c.ld=typeof c.ld==='number'&&isFinite(c.ld)?Math.max(-1,Math.min(Math.floor(c.ld),99999)):-1;b.c.tm=n(c.tm,1e9);b.c.rf=n(c.rf,100000);b.c.fl=Math.min(n(c.fl,1e5),Math.max(b.c.gp,1)*30);b.c.fp=Math.min(n(c.fp,1e5),Math.max(b.c.gp,1)*30);b.c.sa=Math.min(n(c.sa,1e5),Math.max(b.c.gp,1));b.c.ca=Math.min(n(c.ca,1e5),Math.max(b.c.gp,1));b.c.dw=Math.min(n(c.dw,1e5),Math.max(b.c.gp,1));
+ b.c.sb=Math.min(n(c.sb,1e6),b.c.gp);b.c.cb=Math.min(n(c.cb,1e6),b.c.gp);b.c.dd=n(c.dd,99999);b.c.ld=typeof c.ld==='number'&&isFinite(c.ld)?Math.max(-1,Math.min(Math.floor(c.ld),99999)):-1;b.c.tm=n(c.tm,1e9);b.c.rf=n(c.rf,100000);b.c.fl=Math.min(n(c.fl,1e5),Math.max(b.c.gp,1)*30);b.c.fp=Math.min(n(c.fp,1e5),Math.max(b.c.gp,1)*30);b.c.sa=Math.min(n(c.sa,1e5),Math.max(b.c.gp,1));b.c.ca=Math.min(n(c.ca,1e5),Math.max(b.c.gp,1));b.c.dw=Math.min(n(c.dw,1e5),Math.max(b.c.gp,1));b.c.sp=Math.min(n(c.sp,1e5),Math.max(b.c.gp,1));b.c.cg=Math.min(n(c.cg,1e5),Math.max(b.c.gp,1));
  ['ct','cp'].forEach(f=>{const s=c[f]&&typeof c[f]==='object'?c[f]:{};PF_CATS.forEach(k=>{const v=n(s[k],f==='ct'?1e6:2e9);if(v)b.c[f][k]=f==='ct'?Math.min(v,b.c.gp):Math.min(v,b.c.gp*600)})});
  b.r=(Array.isArray(o.r)?o.r:[]).filter(e=>e&&typeof e==='object'&&typeof e.s==='number'&&isFinite(e.s)&&Math.abs(e.s)<3000).slice(-20).map(e=>({d:n(e.d,99999),s:Math.round(e.s),o:e.o===1?1:e.o===2?2:0,k:e.k===5?5:6,m:e.m==='train'||e.m==='hw'||e.m==='call'||e.m==='pig'||e.m==='duel'?e.m:'classic'}));
  b.lv=pfLvOk(o.lv)||0;const eq=o.eq&&typeof o.eq==='object'?o.eq:{};b.eq.fr=pfFrOk(eq.fr);b.eq.ti=PF_TI.includes(eq.ti)||/^rk([0-9]|1[0-2])$/.test(eq.ti||'')?eq.ti:'';b.mig=o.mig?1:0;
@@ -4139,7 +4139,7 @@ function pxSave(){try{localStorage.kpx=JSON.stringify(PX)}catch(e){}}
 function pxPack(){const o=JSON.parse(JSON.stringify(PX));delete o.gd;return o}
 function pxTw(){let f=0,s=0,hi=0;try{const S_=TWD.s||{};for(const i in S_){const v=+S_[i]||0;if(v>0){f++;s+=Math.min(3,v);hi=Math.max(hi,+i+1)}}}catch(e){}return {f,s,hi}}
 function pxAchIds(){const u=pfAchU();return Object.keys(u).filter(id=>typeof AL!=='undefined'?(AL.concat(ALX).some(x=>x[0]===id)):true)}
-function pxCounters(){let st={g:0,w:0,bs:0};try{st=ACV.st}catch(e){}const tw=pxTw();return {g:st.g,w:st.w,p2:PX.c.p2,pts:PX.c.pts,pe:PX.c.pe,dd:Math.max(PX.c.dd,st.bs||0),ach:pxAchIds(),twf:tw.f,tws:tw.s,rf:PX.c.rf||0,fl:PX.c.fl||0,fp:PX.c.fp||0,sa:PX.c.sa||0,ca:PX.c.ca||0,dw:PX.c.dw||0}}
+function pxCounters(){let st={g:0,w:0,bs:0};try{st=ACV.st}catch(e){}const tw=pxTw();return {g:st.g,w:st.w,p2:PX.c.p2,pts:PX.c.pts,pe:PX.c.pe,dd:Math.max(PX.c.dd,st.bs||0),ach:pxAchIds(),twf:tw.f,tws:tw.s,rf:PX.c.rf||0,fl:PX.c.fl||0,fp:PX.c.fp||0,sa:PX.c.sa||0,ca:PX.c.ca||0,dw:PX.c.dw||0,sp:PX.c.sp||0,cg:PX.c.cg||0}}
 function pxXP(){return pfXP(pxCounters())}
 function pxMyNames(){const s=new Set();try{[localStorage.kname,localStorage.kpname,localStorage.kacc,typeof me!=='undefined'?me:'',typeof PN!=='undefined'?PN:''].forEach(x=>{x=String(x||'').trim().toLowerCase();if(x)s.add(x)})}catch(e){}return s}
 // record one finished game sheet into PX (pure-ish: g = game object, mi = my index)
@@ -4160,7 +4160,7 @@ function pxMigrate(){if(PX.mig)return false;const names=pxMyNames();let n=0;
  PX.c.pe=Math.max(0,st.g-PX.c.gp)*250;PX.c.dd=Math.max(PX.c.dd,st.bs||0,st.g>0?1:0);if(st.ls>=0)PX.c.ld=Math.max(PX.c.ld,st.ls);
  PX.mig=1;PX.lv=pfLevel(pxXP()).lv;if(st.g>0||pxAchIds().length>0)try{localStorage.kpxintro='1'}catch(e){}pxSave();return true}
 function pxMerge(o){const b=pxSane(o),a=PX.c,s=b.c;let ch=false;const mx=k=>{if(s[k]>a[k]){a[k]=s[k];ch=true}};
- ['pts','gp','pe','bsc','p2','mp','sb','cb','dd','ld','tm','rf','fl','fp','sa','ca','dw'].forEach(mx);['ct','cp'].forEach(f=>{for(const k in s[f])if((s[f][k]||0)>(a[f][k]||0)){a[f][k]=s[f][k];ch=true}});
+ ['pts','gp','pe','bsc','p2','mp','sb','cb','dd','ld','tm','rf','fl','fp','sa','ca','dw','sp','cg'].forEach(mx);['ct','cp'].forEach(f=>{for(const k in s[f])if((s[f][k]||0)>(a[f][k]||0)){a[f][k]=s[f][k];ch=true}});
  // after a merge the estimate for untracked old games must not double count tracked ones
  try{const g=ACV.st.g;a.pe=Math.min(a.pe,Math.max(0,g-a.gp)*250)}catch(e){}
  const key=e=>e.d+'|'+e.s+'|'+e.k+'|'+e.o,seen=new Set(PX.r.map(key));b.r.forEach(e=>{if(!seen.has(key(e))){PX.r.push(e);seen.add(key(e));ch=true}});PX.r.sort((x,y)=>x.d-y.d);PX.r=PX.r.slice(-20);
@@ -4474,7 +4474,7 @@ function applyLook(){document.querySelectorAll('#dice .die').forEach((d,i)=>{let
  d.style.setProperty('--lx',x.toFixed(1)+'px');d.style.setProperty('--ly',y.toFixed(1)+'px')})}
 setInterval(()=>{if(!animOn||document.hidden)return;const i=Math.floor(Math.random()*6);LOOK[i]=Math.random()<.3?[0,0]:[Math.random()*4.4-2.2,Math.random()*3-1.5];applyLook()},700);
 let raf=0;addEventListener('pointermove',e=>{if(!animOn||e.pointerType!=='mouse')return;ptr=[e.clientX,e.clientY];ptrT=Date.now();if(!raf)raf=requestAnimationFrame(()=>{raf=0;applyLook()})},{passive:true});
-const APP_VERSION='202612021048';
+const APP_VERSION='202612021426';
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
 async function checkVersion(){try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/APP_VERSION='(\d+)'/);
  if(m&&m[1]!==APP_VERSION&&m[1]>APP_VERSION){if(!sessionStorage['kreload_'+m[1]]){sessionStorage['kreload_'+m[1]]=1;const q=new URLSearchParams(location.search);q.set('r',m[1]);location.replace(location.pathname+'?'+q)}
@@ -4854,7 +4854,7 @@ function joinScanRetry(){if(S||!ROOM)return;joinScanRound=(joinScanRound||0)+1;i
 function enterRoom(c,create){ROOM=c.toUpperCase().replace(/[^A-Z0-9]/g,'');/* 2.53: deterministic broker selection per room so both players land on the same MQTT server */srv=(typeof window.__srvHint==='number'&&window.__srvHint>=0?window.__srvHint:Array.from(ROOM).reduce((h,ch)=>((h*31+ch.charCodeAt(0))>>>0),0))%SERVERS.length;window.__srvHint=null;for(const k in PRES)delete PRES[k];try{$('resban').hidden=true}catch(e){}localStorage['kroom']=ROOM;try{if(window.__v212)window.__v212.navEnter();else history.replaceState(null,'',evQS({pokoj:ROOM}))}catch(e){try{history.replaceState(null,'',evQS({pokoj:ROOM}))}catch(e2){}}
  connect(()=>{if(create){S={v:1,host:me,lobby:[me],G:null,nd:6,mode:K.MODES.includes(localStorage.kmode)?localStorage.kmode:'classic',col:{[me]:myCol}};try{if(window.__v260)Object.assign(S,__v260.newOpts())}catch(e){}publish()}else{$('msg').textContent=t('searching');
    joinScanRound=0;joinTimer=setTimeout(joinScanRetry,10000)}});}
-const COL={white:'#ff8c00',yellow:'#ff5a00',grey:'#ffd000',red:'#ffd000',blue:'#ffd000',green:'#ffd000',purple:'#ffd000',orange:'#ffe08a',pink:'#ffc0e0',black:'#ffd000',metal:'#ffffff',gold:'#fff3b0',wood:'#ffd27a',diamond:'#ffffff',sapphire:'#7af6ff',ruby:'#ffd7a0',emerald:'#eafff2',obsidian:'#c9a7ff',prism:'#ffffff'};const COLB=['white','yellow','orange','red','pink','purple','blue','green','grey','black'],COLP=['metal','gold','wood','diamond','sapphire'];const colMig=c=>COL[c]?c:(c==='turquoise'?'blue':'white');
+const COL={white:'#ff8c00',yellow:'#ff5a00',grey:'#ffd000',red:'#ffd000',blue:'#ffd000',green:'#ffd000',purple:'#ffd000',orange:'#ffe08a',pink:'#ffc0e0',black:'#ffd000',metal:'#ffffff',gold:'#fff3b0',wood:'#ffd27a',diamond:'#ffffff',sapphire:'#7af6ff',ruby:'#ffd7a0',emerald:'#eafff2',obsidian:'#c9a7ff',prism:'#ffffff',o9:'#ff2d55'};const COLB=['white','yellow','orange','red','pink','purple','blue','green','grey','black'],COLP=['metal','gold','wood','diamond','sapphire'];const colMig=c=>COL[c]?c:(c==='turquoise'?'blue':'white');
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 if(localStorage.kcol&&!COL[localStorage.kcol])localStorage.kcol=colMig(localStorage.kcol);
 let myCol=COL[localStorage.kcol]?localStorage.kcol:'white';
@@ -5851,7 +5851,7 @@ try{const RX={
   acc0:'<b>Awatar:</b> pod polem imienia (i w oknie 👤 Konto) wybierz jeden z <b>12 awatarów</b>. Pozostali gracze widzą go w lobby, w tabeli, przy wskaźniku tury, w Top 10 i na ekranie wyników. Kliknij wybrany ponownie, żeby go usunąć. Z kontem awatar zapisuje się też na koncie.',
   gsi:'Zamiast loginu i hasła możesz też użyć przycisku <b>Zaloguj przez Google</b>.',
   tw1:'Wieża ma <b>10 pięter</b>. Każde piętro to inna odmiana gry (tryby gry i dodatkowe utrudnienia) z <b>celem punktowym</b>.',
-  xp:['Za ukończone gry zdobywasz <b>XP</b>: <b>25</b> za grę, <b>+40</b> za wygraną, <b>+15</b> za 2. miejsce, <b>+1</b> za każde 20 pkt wyniku i <b>+30</b> za każdy dzień gry.','<b>Premie XP:</b> 👑 Lord w pierwszym rzucie tury <b>+1000</b>, 🃏 Poker w pierwszym rzucie <b>+100</b> (liczy się samo wyrzucenie), 🎓 Prymus <b>+1000</b>, ✨ czysta gra <b>+500</b>, osiągnięcie <b>+50</b> (trudne +100), piętro Wieży <b>+60</b>, gwiazdka Wieży <b>+20</b>, znajomy z Twojego zaproszenia <b>+150</b>.','<b>Poziomy 1–100</b> – każdy kolejny wymaga trochę więcej XP. Poziomy dają rangi (od Nowicjusza do Lord of the Dice) oraz nagrody: ramki awatara, kolory kości, motywy i tytuły (profil → <b>🎁 Nagrody</b>).','Poziom widać przy nicku w grze i w Top 10. Kliknij nick gracza, żeby zobaczyć jego profil.'],
+  xp:['Za ukończone gry zdobywasz <b>XP</b>: <b>25</b> za grę, <b>+40</b> za wygraną, <b>+15</b> za 2. miejsce, <b>+1</b> za każde 20 pkt wyniku i <b>+30</b> za każdy dzień gry.','<b>Premie XP:</b> 👑 Lord w pierwszym rzucie tury <b>+1000</b>, 🃏 Poker w pierwszym rzucie <b>+100</b> (liczy się samo wyrzucenie), 🎓 Prymus <b>+1000</b>, ✨ czysta gra <b>+500</b> (🐷 w Skarbonce Prymus i czysta gra po <b>+300</b>), osiągnięcie <b>+50</b> (trudne +100), piętro Wieży <b>+60</b>, gwiazdka Wieży <b>+20</b>, znajomy z Twojego zaproszenia <b>+150</b>.','<b>Poziomy 1–100</b> – każdy kolejny wymaga trochę więcej XP. Poziomy dają rangi (od Nowicjusza do Lord of the Dice) oraz nagrody: ramki awatara, kolory kości, motywy i tytuły (profil → <b>🎁 Nagrody</b>).','Poziom widać przy nicku w grze i w Top 10. Kliknij nick gracza, żeby zobaczyć jego profil.'],
   sz:['Każdy miesiąc to <b>sezon</b> z własnym motywem i kolorami (np. listopad 🍂). Przycisk sezonu na ekranie startowym pokazuje ranking i czas do końca.','Ranking sezonu liczy <b>XP zdobyte w danym miesiącu</b> (czas irlandzki). 1. dnia startuje nowy sezon, poprzednie trafiają do archiwum.','<b>Top 3</b> sezonu dostaje ramkę awatara w barwach sezonu i tytuł (🥇 🥈 🥉).']},
  en:{sec:['Levels & XP','Seasons'],
   t3:'After the 3rd roll you may use an <b>extra roll</b>. Each player has <b>3 for the whole game</b> (in 🐷 Piggy Bank you collect them yourself – see Game modes).',
@@ -5863,7 +5863,7 @@ try{const RX={
   acc0:'<b>Avatar:</b> below the name field (and in the 👤 Account window) pick one of <b>12 avatars</b>. Other players see it in the lobby, the score sheet, the turn indicator, the Top 10 and the results screen. Tap the chosen one again to remove it. With an account, the avatar is saved to it as well.',
   gsi:'Instead of a username and password you can also use <b>Sign in with Google</b>.',
   tw1:'The tower has <b>10 floors</b>. Each floor is a different version of the game (game modes and extra twists) with a <b>target score</b>.',
-  xp:['Finished games earn <b>XP</b>: <b>25</b> per game, <b>+40</b> for a win, <b>+15</b> for 2nd place, <b>+1</b> per 20 points scored and <b>+30</b> for each day you play.','<b>XP bonuses:</b> 👑 Lord on the first roll of a turn <b>+1000</b>, 🃏 Poker on the first roll <b>+100</b> (just rolling it counts), 🎓 School Ace <b>+1000</b>, ✨ clean game <b>+500</b>, achievement <b>+50</b> (hard +100), Tower floor <b>+60</b>, Tower star <b>+20</b>, friend from your invite <b>+150</b>.','<b>Levels 1–100</b> – each one needs a little more XP. Levels give ranks (from Rookie to Lord of the Dice) and rewards: avatar frames, dice colours, themes and titles (profile → <b>🎁 Rewards</b>).','Your level is shown next to your name in the game and in the Top 10. Tap a player’s name to see their profile.'],
+  xp:['Finished games earn <b>XP</b>: <b>25</b> per game, <b>+40</b> for a win, <b>+15</b> for 2nd place, <b>+1</b> per 20 points scored and <b>+30</b> for each day you play.','<b>XP bonuses:</b> 👑 Lord on the first roll of a turn <b>+1000</b>, 🃏 Poker on the first roll <b>+100</b> (just rolling it counts), 🎓 School Ace <b>+1000</b>, ✨ clean game <b>+500</b> (🐷 in Piggy Bank School Ace and clean game <b>+300</b> each), achievement <b>+50</b> (hard +100), Tower floor <b>+60</b>, Tower star <b>+20</b>, friend from your invite <b>+150</b>.','<b>Levels 1–100</b> – each one needs a little more XP. Levels give ranks (from Rookie to Lord of the Dice) and rewards: avatar frames, dice colours, themes and titles (profile → <b>🎁 Rewards</b>).','Your level is shown next to your name in the game and in the Top 10. Tap a player’s name to see their profile.'],
   sz:['Every month is a <b>season</b> with its own theme and colours (e.g. November 🍂). The season button on the start screen shows the ranking and the time left.','The season ranking counts <b>XP earned during the month</b> (Irish time). A new season starts on the 1st; past seasons go to the archive.','The season’s <b>Top 3</b> get an avatar frame in the season’s colours and a title (🥇 🥈 🥉).']},
  de:{sec:['Level & XP','Saisons'],
   t3:'Nach dem 3. Wurf kannst du einen <b>Zusatzwurf</b> nutzen. Jeder Spieler hat <b>3 für das ganze Spiel</b> (im 🐷 Sparschwein sammelst du sie selbst – siehe Spielmodi).',
@@ -5875,7 +5875,7 @@ try{const RX={
   acc0:'<b>Avatar:</b> Unter dem Namensfeld (und im Fenster 👤 Konto) wählst du einen von <b>12 Avataren</b>. Die anderen sehen ihn in der Lobby, im Block, bei der Zuganzeige, in der Top 10 und auf dem Ergebnisbildschirm. Tippe den gewählten erneut an, um ihn zu entfernen. Mit Konto wird der Avatar auch dort gespeichert.',
   gsi:'Statt Benutzername und Passwort kannst du auch <b>Mit Google anmelden</b> nutzen.',
   tw1:'Der Turm hat <b>10 Etagen</b>. Jede Etage ist eine andere Spielvariante (Spielmodi und zusätzliche Kniffe) mit einer <b>Zielpunktzahl</b>.',
-  xp:['Beendete Spiele bringen <b>XP</b>: <b>25</b> pro Spiel, <b>+40</b> für einen Sieg, <b>+15</b> für Platz 2, <b>+1</b> je 20 Punkte und <b>+30</b> für jeden Spieltag.','<b>XP-Boni:</b> 👑 Lord im ersten Wurf eines Zuges <b>+1000</b>, 🃏 Poker im ersten Wurf <b>+100</b> (das Würfeln allein zählt), 🎓 Klassenbester <b>+1000</b>, ✨ sauberes Spiel <b>+500</b>, Erfolg <b>+50</b> (schwer +100), Turmetage <b>+60</b>, Turmstern <b>+20</b>, Freund über deine Einladung <b>+150</b>.','<b>Level 1–100</b> – jedes braucht etwas mehr XP. Level bringen Ränge (vom Neuling bis zum Lord of the Dice) und Belohnungen: Avatarrahmen, Würfelfarben, Designs und Titel (Profil → <b>🎁 Belohnungen</b>).','Dein Level steht im Spiel und in der Top 10 neben deinem Namen. Tippe auf einen Namen, um das Profil zu sehen.'],
+  xp:['Beendete Spiele bringen <b>XP</b>: <b>25</b> pro Spiel, <b>+40</b> für einen Sieg, <b>+15</b> für Platz 2, <b>+1</b> je 20 Punkte und <b>+30</b> für jeden Spieltag.','<b>XP-Boni:</b> 👑 Lord im ersten Wurf eines Zuges <b>+1000</b>, 🃏 Poker im ersten Wurf <b>+100</b> (das Würfeln allein zählt), 🎓 Klassenbester <b>+1000</b>, ✨ sauberes Spiel <b>+500</b> (🐷 im Sparschwein Klassenbester und sauberes Spiel je <b>+300</b>), Erfolg <b>+50</b> (schwer +100), Turmetage <b>+60</b>, Turmstern <b>+20</b>, Freund über deine Einladung <b>+150</b>.','<b>Level 1–100</b> – jedes braucht etwas mehr XP. Level bringen Ränge (vom Neuling bis zum Lord of the Dice) und Belohnungen: Avatarrahmen, Würfelfarben, Designs und Titel (Profil → <b>🎁 Belohnungen</b>).','Dein Level steht im Spiel und in der Top 10 neben deinem Namen. Tippe auf einen Namen, um das Profil zu sehen.'],
   sz:['Jeder Monat ist eine <b>Saison</b> mit eigenem Motiv und eigenen Farben (z. B. November 🍂). Der Saison-Knopf auf dem Startbildschirm zeigt die Rangliste und die Restzeit.','Die Saisonrangliste zählt die <b>im Monat verdienten XP</b> (irische Zeit). Am 1. beginnt eine neue Saison, frühere kommen ins Archiv.','Die <b>Top 3</b> der Saison erhalten einen Avatarrahmen in den Saisonfarben und einen Titel (🥇 🥈 🥉).']},
  es:{sec:['Niveles y XP','Temporadas'],
   t3:'Tras la 3.ª tirada puedes usar una <b>tirada extra</b>. Cada jugador tiene <b>3 para toda la partida</b> (en 🐷 La Hucha las reúnes tú mismo; mira Modos de juego).',
@@ -5887,7 +5887,7 @@ try{const RX={
   acc0:'<b>Avatar:</b> debajo del campo del nombre (y en la ventana 👤 Cuenta) elige uno de los <b>12 avatares</b>. Los demás lo ven en la sala, en la hoja, en el indicador de turno, en el Top 10 y en la pantalla de resultados. Tócalo otra vez para quitarlo. Con cuenta, el avatar también se guarda en ella.',
   gsi:'En lugar de usuario y contraseña también puedes usar <b>Iniciar sesión con Google</b>.',
   tw1:'La torre tiene <b>10 pisos</b>. Cada piso es una versión distinta del juego (modos de juego y giros extra) con una <b>puntuación objetivo</b>.',
-  xp:['Las partidas terminadas dan <b>XP</b>: <b>25</b> por partida, <b>+40</b> por ganar, <b>+15</b> por quedar 2.º, <b>+1</b> por cada 20 puntos y <b>+30</b> por cada día que juegas.','<b>Bonus de XP:</b> 👑 Lord en la primera tirada de un turno <b>+1000</b>, 🃏 Póker en la primera tirada <b>+100</b> (basta con sacarlo), 🎓 Alumno estrella <b>+1000</b>, ✨ partida limpia <b>+500</b>, logro <b>+50</b> (difícil +100), piso de la Torre <b>+60</b>, estrella de la Torre <b>+20</b>, amigo invitado por ti <b>+150</b>.','<b>Niveles 1–100</b>: cada uno pide un poco más de XP. Los niveles dan rangos (de Novato a Lord of the Dice) y recompensas: marcos de avatar, colores de dados, temas y títulos (perfil → <b>🎁 Recompensas</b>).','Tu nivel aparece junto a tu nombre en la partida y en el Top 10. Toca el nombre de un jugador para ver su perfil.'],
+  xp:['Las partidas terminadas dan <b>XP</b>: <b>25</b> por partida, <b>+40</b> por ganar, <b>+15</b> por quedar 2.º, <b>+1</b> por cada 20 puntos y <b>+30</b> por cada día que juegas.','<b>Bonus de XP:</b> 👑 Lord en la primera tirada de un turno <b>+1000</b>, 🃏 Póker en la primera tirada <b>+100</b> (basta con sacarlo), 🎓 Alumno estrella <b>+1000</b>, ✨ partida limpia <b>+500</b> (🐷 en la Hucha Alumno estrella y partida limpia <b>+300</b> cada uno), logro <b>+50</b> (difícil +100), piso de la Torre <b>+60</b>, estrella de la Torre <b>+20</b>, amigo invitado por ti <b>+150</b>.','<b>Niveles 1–100</b>: cada uno pide un poco más de XP. Los niveles dan rangos (de Novato a Lord of the Dice) y recompensas: marcos de avatar, colores de dados, temas y títulos (perfil → <b>🎁 Recompensas</b>).','Tu nivel aparece junto a tu nombre en la partida y en el Top 10. Toca el nombre de un jugador para ver su perfil.'],
   sz:['Cada mes es una <b>temporada</b> con su propio tema y colores (p. ej., noviembre 🍂). El botón de temporada en la pantalla de inicio muestra la clasificación y el tiempo restante.','La clasificación de la temporada cuenta la <b>XP ganada durante el mes</b> (hora de Irlanda). El día 1 empieza una temporada nueva y las anteriores pasan al archivo.','El <b>Top 3</b> de la temporada recibe un marco de avatar con los colores de la temporada y un título (🥇 🥈 🥉).']}};
  ['pl','en','de','es'].forEach(l=>{const r=RT[l],x=RX[l];if(!r||!x)return;
   if(Array.isArray(r.sec)&&r.sec.length<16)r.sec=r.sec.slice(0,14).concat(x.sec);
@@ -7620,7 +7620,7 @@ window.__v241={pigUI,pigChip};
   stop();
   const d=$('deco');
   cv=d&&d.querySelector('#galcv');
-  if(!cv||d.dataset.k!=='galaxy')return;
+  if(!cv||d.dataset.k!=='galaxy'||d.dataset.v==='232')return;
   try{ctx=cv.getContext('2d')}catch(e){ctx=null}
   if(!ctx)return;
   t0=performance.now();
@@ -7631,7 +7631,7 @@ window.__v241={pigUI,pigChip};
    return;
   }
   const loop=now=>{
-   if(!cv||!cv.isConnected||!$('deco')||$('deco').dataset.k!=='galaxy'||!ANIM()||document.hidden){
+   if(!cv||!cv.isConnected||!$('deco')||$('deco').dataset.k!=='galaxy'||$('deco').dataset.v==='232'||!ANIM()||document.hidden){
     raf=0;
     return;
    }
@@ -7873,7 +7873,7 @@ window.__v241={pigUI,pigChip};
 
 </script>
 <script id="v230">(function(){
- const SA=1000,CA=500;
+ const SA=1000,CA=500,PB=300,isPg=g=>{try{return K.modeOf(g)==='pig'}catch(e){return false}};
  const KINDS=['prymus','clean','ltrain','coach'];
  const DUR={prymus:2400,clean:2400,ltrain:4300,coach:4800};
  const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -7894,7 +7894,7 @@ window.__v241={pigUI,pigChip};
  function skipTxt(){try{if(typeof t==='function')return t('fraTap')}catch(e){}return ''}
  function titleOf(rec){
   const id=rec.k==='prymus'?'fxPrymus':rec.k==='clean'?'fxClean':rec.k==='ltrain'?'fxTrain':'fxCoach';
-  const x=rec.k==='prymus'?SA:rec.k==='clean'?CA:0;
+  const x=rec.x||(rec.k==='prymus'?SA:rec.k==='clean'?CA:0);
   try{if(typeof t==='function'){let s=t(id,{n:rec.n||'',x:x});if(x)s=String(s).replace(/\s*\+\{x\}\s*XP/i,'').replace(/\s*\+\d+\s*XP/i,'').trim();return s}}catch(e){}
   return rec.n||'';
  }
@@ -7906,7 +7906,7 @@ window.__v241={pigUI,pigChip};
   const m={};
   [].concat(a||[],b||[]).forEach(x=>{
    if(x&&typeof x==='object'&&typeof x.t==='string'&&x.t.length<90&&KINDS.indexOf(x.k)>=0)
-    m[x.t]={t:x.t,k:x.k,i:Math.max(0,x.i|0),n:String(x.n||'').slice(0,20),d:Array.isArray(x.d)?x.d.filter(v=>v>=1&&v<=6).slice(0,6):[],x:x.k==='prymus'?SA:x.k==='clean'?CA:0};
+    m[x.t]={t:x.t,k:x.k,i:Math.max(0,x.i|0),n:String(x.n||'').slice(0,20),d:Array.isArray(x.d)?x.d.filter(v=>v>=1&&v<=6).slice(0,6):[],x:x.k==='prymus'?(x.x===PB?PB:SA):x.k==='clean'?(x.x===PB?PB:CA):0};
   });
   return Object.keys(m).map(k=>m[k]).slice(-40);
  }
@@ -7928,7 +7928,7 @@ window.__v241={pigUI,pigChip};
   const oth=tots.filter((_,j)=>j!==i);
   const won=multi&&oth.length&&my>=Math.max.apply(null,oth);
   const second=multi&&g.players.length>=3&&oth.filter(v=>v>my).length===1;
-  const parts={play:25,win:won?40:0,second:second?15:0,pts:Math.floor(Math.max(0,my)/20),frb:frbSum(g,name),prymus:T.ace===50?SA:0,clean:T.bonus===50?CA:0,duel:(K.modeOf(g)==='duel'&&g.players.length===2&&g.players.every(p=>!p.left)&&oth.length&&my>Math.max.apply(null,oth))?150:0};
+  const parts={play:25,win:won?40:0,second:second?15:0,pts:Math.floor(Math.max(0,my)/20),frb:frbSum(g,name),prymus:T.ace===50?(isPg(g)?PB:SA):0,clean:T.bonus===50?(isPg(g)?PB:CA):0,duel:(K.modeOf(g)==='duel'&&g.players.length===2&&g.players.every(p=>!p.left)&&oth.length&&my>Math.max.apply(null,oth))?150:0};
   parts.total=parts.play+parts.win+parts.second+parts.pts+parts.frb+parts.prymus+parts.clean+parts.duel;
   return parts;
  }
@@ -7981,10 +7981,10 @@ window.__v241={pigUI,pigChip};
   if(PX.fk.indexOf(rec.t)>=0)return false;
   PX.fk.push(rec.t);
   if(PX.fk.length>80)PX.fk=PX.fk.slice(-80);
-  if(rec.k==='prymus')PX.c.sa=(PX.c.sa||0)+1;
-  else PX.c.ca=(PX.c.ca||0)+1;
+  const pg=isPg(g);if(rec.k==='prymus'){if(pg)PX.c.sp=(PX.c.sp||0)+1;else PX.c.sa=(PX.c.sa||0)+1}
+  else{if(pg)PX.c.cg=(PX.c.cg||0)+1;else PX.c.ca=(PX.c.ca||0)+1}
   PX=pxSane(PX);pxSave();
-  try{if(typeof szAdd==='function')szAdd(rec.k==='prymus'?SA:CA)}catch(e){}
+  try{if(typeof szAdd==='function')szAdd(pg?PB:rec.k==='prymus'?SA:CA)}catch(e){}
   try{pfCheckLevel()}catch(e){}
   return true;
  }
@@ -8002,8 +8002,8 @@ window.__v241={pigUI,pigChip};
   }
   try{
    const nd=K.ndOf(g),p=g.players[i],T=p?K.totals(p.sheet||{},nd):null;
-   if(T&&T.ace===50)out.push({t:endKey(g,'prymus',i),k:'prymus',i,n,d,x:SA});
-   if(T&&T.bonus===50)out.push({t:endKey(g,'clean',i),k:'clean',i,n,d,x:CA});
+   if(T&&T.ace===50)out.push({t:endKey(g,'prymus',i),k:'prymus',i,n,d,x:isPg(g)?PB:SA});
+   if(T&&T.bonus===50)out.push({t:endKey(g,'clean',i),k:'clean',i,n,d,x:isPg(g)?PB:CA});
   }catch(e){}
   return out;
  }
@@ -11809,6 +11809,428 @@ window.__v290={NT,nt,TK,lowca,charge,clkOf,cellOf,autoMove,ppOpen,ppDone,apOpen,
 document.addEventListener('click',e=>{try{const b=e.target&&e.target.closest&&e.target.closest('#create');if(!b||!e.isTrusted||window.__nsDirect)return;const st=document.querySelector('#prmv .prmset');if(!st)return;
  e.preventDefault();e.stopImmediatePropagation();st.click()}catch(x){}},true);
 window.__v290tap=()=>{const st=document.querySelector('#prmv .prmset');if(st){st.click();return true}return false};
+
+})();
+</script>
+<style id="v300css">
+/* ===== 3.00 ===== */
+/* --- Original 9 dice: leather + gold chain sprite (blank,1..6) --- */
+.die.st-o9{background:url(o9-dice.webp) 0 0/700% 100% no-repeat transparent!important;border-color:transparent!important;border-radius:19%!important;box-shadow:0 3px 7px #0009,0 1px 0 #5a4018!important;background-clip:border-box!important;--pip:transparent}
+.die.st-o9::before,.die.st-o9::after{display:none!important}
+.die.st-o9 i{visibility:hidden!important;background:none!important;box-shadow:none!important}
+.die.st-o9>.eyes,.die.st-o9>.legs,.die.st-o9>.frs,.die.st-o9>.gl{display:none!important}
+.die.st-o9.f1{background-position:16.6667% 0!important}.die.st-o9.f2{background-position:33.3333% 0!important}.die.st-o9.f3{background-position:50% 0!important}
+.die.st-o9.f4{background-position:66.6667% 0!important}.die.st-o9.f5{background-position:83.3333% 0!important}.die.st-o9.f6{background-position:100% 0!important}
+.die.st-o9.held{outline:3px solid #fff!important;outline-offset:1px;box-shadow:0 0 0 6px #ff2d55,0 0 16px 6px #ff2d5599,0 10px 14px #0006!important}
+.die.st-o9.mini,.die.st-o9.tiny{box-shadow:0 1px 3px #0008!important}
+.pgo9{margin-top:8px;padding-top:8px;border-top:1px dashed #8b151866}
+.pgo9 b{font-weight:800;letter-spacing:.06em;color:#c9a24a}
+/* patch badge above the dice */
+.o9pt{display:flex;justify-content:center;align-items:center;height:30px;margin:-2px 0 6px;pointer-events:none;filter:drop-shadow(0 2px 3px #000a);line-height:0}
+.o9pt img{width:100px;height:auto;display:block}
+.o9pt[hidden]{display:none}
+.o9pt.pop img{animation:o9pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes o9pop{0%{transform:scale(.4) rotate(-8deg);opacity:0}60%{transform:scale(1.12) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+
+/* --- spectacular titles --- */
+.tix{position:relative;font-weight:800!important;opacity:1!important}
+.tix-almi{background:linear-gradient(90deg,#fff3b0,#ffcf33,#ff7ad9,#7ad7ff,#9dff7a,#ffcf33,#fff3b0);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important;filter:drop-shadow(0 0 3px #ffcf33aa) drop-shadow(0 0 7px #ff7ad966);animation:tixRb 4s linear infinite}
+.tix-almi::before{content:'⚡';-webkit-text-fill-color:initial;color:#ffd84a;margin-right:3px}
+@keyframes tixRb{to{background-position:300% 0}}
+.tix-lowca{color:#ffd9d9!important;-webkit-text-fill-color:#ffd9d9;text-shadow:0 0 4px #ff1f3d,0 0 9px #b0001e!important;animation:tixSir 1.2s steps(1) infinite}
+.tix-lowca::before{content:'💉';margin-right:3px}
+@keyframes tixSir{0%{text-shadow:0 0 4px #ff1f3d,0 0 10px #b0001e}50%{text-shadow:0 0 4px #2f7bff,0 0 10px #0038c8}}
+.tix-rocket{color:#ffe08a!important;-webkit-text-fill-color:#ffe08a;text-shadow:0 0 2px #000,0 0 6px #ff9a1f,0 0 12px #ff4fd8aa!important;letter-spacing:.04em;animation:tixNeon 2.6s ease-in-out infinite}
+.tix-rocket::before{content:'🎰';margin-right:3px}
+@keyframes tixNeon{0%,100%{filter:brightness(1)}45%{filter:brightness(1.35)}50%{filter:brightness(.8)}55%{filter:brightness(1.3)}}
+.tix-ordy{color:#e9f6ff!important;-webkit-text-fill-color:#e9f6ff;text-shadow:0 0 3px #1e7bff,0 0 8px #00b4ff88!important}
+.tix-ordy::before{content:'🩺';margin-right:3px}
+.tix-o9{font-family:'NSCond','Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#f0d78a!important;-webkit-text-fill-color:#f0d78a;text-shadow:0 1px 0 #1a1008!important}
+small.pftl.tix-o9,.pfti.tix-o9,.a8t small.tix-o9,.k8tiv.tix-o9{display:inline-block;background:#140c0a;border:1.5px solid #c9a24a;outline:1px dashed #b3202a;outline-offset:-4px;border-radius:7px;padding:2px 8px 1px;max-width:100%}
+.tix-o9::before{content:'⚙ ';color:#c9a24a;-webkit-text-fill-color:#c9a24a}
+.pftg.tix{border-width:2px!important}
+.pftg.tix-almi{border-color:#ffcf33!important;box-shadow:0 0 10px #ffcf3355}
+.pftg.tix-lowca{border-color:#b0001e!important;background:#2a0710!important}
+.pftg.tix-rocket{border-color:#ff9a1f!important;background:#1a0f22!important}
+.pftg.tix-ordy{border-color:#1e7bff!important;background:#06203f!important}
+.pftg.tix-o9{background:#140c0a!important;border-color:#c9a24a!important}
+.v3ordc{display:inline-block!important;margin-left:4px;color:#e9f6ff!important;text-shadow:0 0 3px #1e7bff!important;font-weight:800}
+@media (prefers-reduced-motion:reduce){.tix-almi,.tix-lowca,.tix-rocket{animation:none}}
+
+/* --- unlock FX --- */
+.v3fx{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:20px;animation:v3in .35s ease-out}
+.v3fx.out{animation:v3out .26s ease-in forwards}
+@keyframes v3in{from{opacity:0}}@keyframes v3out{to{opacity:0}}
+.v3fxb{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#2a1d06ee,#07070cf2 70%)}
+.k-lowca .v3fxb{background:radial-gradient(circle at 50% 42%,#3a0610ee,#03040cf4 70%)}
+.k-ordy .v3fxb{background:radial-gradient(circle at 50% 42%,#062a52ee,#03060cf4 70%)}
+.k-rocket .v3fxb{background:radial-gradient(circle at 50% 42%,#2b0a3aee,#07040cf4 70%)}
+.k-o9 .v3fxb{background:radial-gradient(circle at 50% 42%,#2a1810ee,#0a0705f6 70%)}
+.v3fxc{position:relative;width:min(360px,100%);text-align:center;color:#fff;padding:150px 10px 10px}
+.v3fxr{position:absolute;left:50%;top:70px;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ffcf3333 0 8deg,#0000 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 30%,#0000 68%);mask:radial-gradient(circle,#000 30%,#0000 68%);animation:v3spin 14s linear infinite;pointer-events:none}
+.k-almi .v3fxr{background:repeating-conic-gradient(#ffcf3344 0 6deg,#0000 6deg 12deg,#ff7ad933 12deg 18deg,#0000 18deg 24deg,#7ad7ff33 24deg 30deg,#0000 30deg 36deg)}
+.k-lowca .v3fxr{background:conic-gradient(#ff1f3d66 0 60deg,#0000 60deg 180deg,#2f7bff66 180deg 240deg,#0000 240deg);animation-duration:1.4s}
+.k-ordy .v3fxr{background:repeating-conic-gradient(#3fa9ff33 0 8deg,#0000 8deg 20deg)}
+.k-rocket .v3fxr{background:repeating-conic-gradient(#ff4fd833 0 7deg,#0000 7deg 14deg,#ffcf3333 14deg 21deg,#0000 21deg 28deg)}
+.k-o9 .v3fxr{background:repeating-conic-gradient(#c9a24a33 0 10deg,#0000 10deg 20deg)}
+@keyframes v3spin{to{transform:rotate(360deg)}}
+.v3fxs{position:absolute;left:50%;top:70px;width:0;height:0;pointer-events:none}
+.v3fxs i{position:absolute;width:8px;height:8px;margin:-4px;border-radius:50%;background:#ffe9a0;box-shadow:0 0 8px #ffcf33;opacity:0;transform:rotate(var(--a)) translateY(0);animation:v3sp 1.6s var(--d) ease-out infinite}
+.k-lowca .v3fxs i:nth-child(odd){background:#ff4d64;box-shadow:0 0 8px #ff1f3d}.k-lowca .v3fxs i:nth-child(even){background:#5d9bff;box-shadow:0 0 8px #2f7bff}
+.k-almi .v3fxs i:nth-child(3n){background:#ff9ae6}.k-almi .v3fxs i:nth-child(3n+1){background:#9be7ff}
+.k-ordy .v3fxs i{background:#bfe4ff;box-shadow:0 0 8px #3fa9ff}
+.k-rocket .v3fxs i:nth-child(odd){background:#ff7ae0}
+@keyframes v3sp{0%{opacity:0;transform:rotate(var(--a)) translateY(-30px) scale(.4)}15%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1*var(--r))) scale(1)}}
+.v3b{position:absolute;left:50%;top:70px;transform:translate(-50%,-50%);width:132px;height:132px;border-radius:50%;display:flex;align-items:center;justify-content:center;animation:v3pop .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes v3pop{0%{transform:translate(-50%,-50%) scale(.2) rotate(-20deg);opacity:0}100%{transform:translate(-50%,-50%) scale(1)}}
+.v3b span{font-size:64px;line-height:1;filter:drop-shadow(0 4px 6px #0008)}
+.v3b-almi{background:radial-gradient(circle at 35% 30%,#fff6c8,#ffcf33 40%,#a86f00 100%);box-shadow:0 0 0 5px #1a1206,0 0 0 9px #ffd84a,0 0 40px 12px #ffcf3388}
+.v3b-almi::after{content:'';position:absolute;inset:-14px;border-radius:50%;background:conic-gradient(#ffcf33,#ff7ad9,#7ad7ff,#9dff7a,#ffcf33);-webkit-mask:radial-gradient(circle,#0000 62%,#000 64%);mask:radial-gradient(circle,#0000 62%,#000 64%);animation:v3spin 3s linear infinite}
+.v3b-lowca{background:radial-gradient(circle at 35% 30%,#7a1022,#3a0610 70%);box-shadow:0 0 0 5px #120206,0 0 0 9px #b0001e,0 0 36px 10px #ff1f3d77;animation:v3pop .8s cubic-bezier(.2,1.6,.4,1),v3sir 1.2s steps(1) infinite}
+@keyframes v3sir{0%{box-shadow:0 0 0 5px #120206,0 0 0 9px #b0001e,0 0 40px 12px #ff1f3d88}50%{box-shadow:0 0 0 5px #120206,0 0 0 9px #1f5bd8,0 0 40px 12px #2f7bff88}}
+.v3b-ordy{background:radial-gradient(circle at 35% 30%,#ffffff,#d9ecff 50%,#7fb6ea);box-shadow:0 0 0 5px #06203f,0 0 0 9px #1e7bff,0 0 36px 10px #3fa9ff77}
+.v3b-800{flex-direction:column;background:radial-gradient(circle at 35% 30%,#3a1450,#12061c 75%);box-shadow:0 0 0 4px #ffcf33,0 0 0 8px #12061c,0 0 0 10px #ff4fd8,0 0 40px 14px #ff4fd866}
+.v3b-800 b{font:900 46px/1 'NSCond','Arial Narrow',sans-serif;letter-spacing:.02em;background:linear-gradient(180deg,#fff6c8,#ffcf33 55%,#b07800);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px #ffcf3388)}
+.v3b-800 small{font:800 14px/1 'NSCond','Arial Narrow',sans-serif;letter-spacing:.45em;color:#ff9ae6;margin:4px 0 0 .45em}
+.v3b-o9{width:260px;height:auto;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 6px 14px #000c)}
+.v3b-o9 img{width:240px;height:auto;display:block}
+.v3fxl{margin:0 0 4px;font-size:12px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:#ffffffb0}
+.v3fxn{margin:0 0 8px;font-size:30px;line-height:1.15;display:inline-block}
+.v3fxn.tix-o9{font-size:26px;padding:6px 14px 4px}
+.v3fxd{margin:0 0 6px;font-size:15px;line-height:1.4;color:#ffffffe0}
+.v3fxo{margin:0 0 6px;font-size:12px;color:#ffffff99;font-style:italic}
+.v3fxa{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.v3fxa button{min-width:120px}
+.v3fx.still .v3fxr,.v3fx.still .v3fxs,.v3fx.still .v3b,.v3fx.still .v3b::after{animation:none}
+.v3fx.still .v3fxs{display:none}
+
+/* --- Top 10: separate section for the win-based boards --- */
+.v3hsx{margin:10px 0 4px;padding:8px 8px 6px;border-radius:12px;background:linear-gradient(180deg,#00000026,#0000000d);border:1px solid #ffffff1f}
+.v3hsxl{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.v3hsxl::before,.v3hsxl::after{content:'';flex:1;height:1px;background:currentColor;opacity:.35}
+.v3hsxr{margin:0!important;justify-content:center}
+.v3hsxr .v3x-duel.on{background:linear-gradient(180deg,#a8662a,#6e3b12)!important;color:#fff3dc!important;border-color:#e0a050!important}
+.v3hsxr .v3x-ns.on{background:linear-gradient(180deg,#c8102e,#7a0718)!important;color:#fff!important;border-color:#3f8cff!important;box-shadow:0 0 0 2px #1e5bd855}
+.v3ordr td{background:linear-gradient(90deg,#1e7bff22,#0000)!important}
+#gdv.pftop{z-index:120!important}
+
+/* --- rules tabs --- */
+.v3rt{display:flex;gap:6px;padding:8px 12px 4px}
+.v3rt button{flex:1;padding:9px 6px;border-radius:10px;font-weight:800;opacity:.75}
+.v3rt button.on{opacity:1;box-shadow:inset 0 -3px 0 currentColor}
+.v3spec .v3ri{font-size:14px;opacity:.9}
+.v3rn{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.v3rn a{display:inline-block;padding:5px 10px;border-radius:999px;border:1px solid currentColor;font-size:13px;font-weight:700;text-decoration:none;opacity:.85}
+.v3m{margin:0 0 22px}
+.v3m h3{font-size:15px;margin:14px 0 6px}
+.v3fig{margin:8px 0 10px;text-align:center}
+.v3fig img{max-width:100%;width:360px;height:auto;border-radius:12px;box-shadow:0 6px 18px #0006;border:1px solid #ffffff22;background:#0002}
+.v3ex{display:block!important;font-size:14px;line-height:1.45}
+.v3apth{margin:10px 0 4px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.v3apt{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.v3apt li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:#ffffff10;border:1px solid #ffffff18}
+.v3api{font-size:20px;width:26px;text-align:center;flex:none}
+.v3apn{flex:1;min-width:0;display:flex;flex-direction:column}
+.v3apn b{font-size:14px}.v3apn small{font-size:12px;opacity:.85;line-height:1.3}
+.v3apc{flex:none;min-width:40px;text-align:center;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(180deg,#d4202f,#8a0c18);border-radius:8px;padding:3px 6px;line-height:1.1}
+.v3apc small{display:block;font-size:9px;font-weight:700;opacity:.9}
+.v3tih{font-size:15px;margin:12px 0 4px}
+</style>
+<script id="v300">
+(function(){
+"use strict";
+const V3={
+ pl:{o9N:'Original 9',o9D:'Tytuł tylko dla pierwszych dziewięciu testerów gry.',o9Lock:'Tylko dla Original 9',o9Col:'Original 9 · tylko dla członków',
+  c800N:'800 Club',c800D:'Zdobądź 800 lub więcej punktów w jednej grze (dowolny tryb).',
+  ordN:'Ordynator',ordD:'Zajmij 1. miejsce w tablicy wygranych dyżurów Na Sygnale.',ordLock:'Tytuł nosi tylko lider Na Sygnale (#1)',ordNow:'Ordynator · lider Na Sygnale',
+  fxTi:'Nowy tytuł',fxAch:'Osiągnięcie odblokowane',fxEq:'Załóż tytuł',fxOk:'Super!',fxRetro:'Przyznane za wcześniejsze gry',fxOn:'Tytuł założony',
+  fxS:{almi:'Lord z ręki – rzadkość, która zdarza się nielicznym.',lowca:'10 Pawuloników. Cały szpital już o Tobie wie.',rocket:'800+ punktów w jednej grze. Witaj w klubie.',ordy:'Numer 1 Na Sygnale. Oddział jest Twój.',o9:'Jeden z pierwszych dziewięciu. Na zawsze.'},
+  secX:'Pojedynki – liczą się wygrane',nsBT:'Na Sygnale – wygrane dyżury',nsBD:'Ranking według liczby wygranych dyżurów (liczone od wersji 3.00). Lider nosi tytuł 🩺 Ordynator.',dlBD:'Pojedynek – ranking według liczby wygranych.',
+  winsH:'Wygrane',wins:'{n} wygr.',empty:'Nikt jeszcze nie wygrał dyżuru. Bądź pierwszy!',allT:'Wszech czasów',mon:'Ten miesiąc',you:'Ty',
+  rtMain:'📖 Zasady',rtSpec:'⭐ Tryby specjalne',rtIntro:'Tryby z własnymi zasadami. Tryb wybiera gospodarz pokoju, a Wieżę uruchamiasz solo z ekranu startowego. Zrzuty pochodzą z gry.',
+  ex:'Przykład',moved:'Szczegóły Skarbonki, Wieży, pojedynku, Na Sygnale i pozostałych trybów – z obrazkami i przykładami – znajdziesz na karcie <b>⭐ Tryby specjalne</b>.',
+  nsClk:'Zegary',nsZap:'Zapasy',nsApt:'Apteka – 18 pozycji',nsWin:'Kto wygrywa?',zapU:'zap.',
+  nsL:{clk:['Każdy gracz ma <b>zegar 5:00</b> – płynie tylko w jego turze. Gdy spadnie do zera: <b>ZGON</b> – przegrywasz dyżur bez względu na punkty.','Na każdą decyzję masz <b>15 s</b> (pasek pod kośćmi). Po czasie gra wykona ruch za Ciebie: rzuci albo zapisze najlepsze pole. Gdy przeglądasz Aptekę lub wybierasz cel, te 15 s stoi – zegar 5:00 płynie dalej.','Czas dodają ☕ Kawa (+10 s) i 🚁 LPR (+1:30).'],
+   zap:['Zapasy zbierasz w <b>Torbie R1</b> (maks. <b>10</b>) za zapisy na karcie:','+1 za dodatni wpis w Szkole (Jedynki–Szóstki), +1 za zapis z ręki (po 1. rzucie), +2 za wpis powyżej 50 pkt.','🃏 Poker: +3 (z ręki +5). 👑 Lord: torba od razu pełna (10).'],
+   win:['Dyżur kończy się jak zwykła gra – wygrywa więcej punktów. Wyjątek: komu skończy się zegar, ten przegrywa od razu.','Ataki na rywala może zablokować 🛡️ OC Ratownika – rywal ma 8 s na decyzję, czy użyć polisy.']},
+  M:{pig:{t:'🐷 Skarbonka',ex:'W 1. turze zapisujesz Fulla już po 1. rzucie → +2 do Skarbonki (🐷 2). W 3. turze po trzech rzutach brakuje jednej szóstki do Generała – wydajesz 1 rzut ze Skarbonki (🐷 1) i rzucasz dalej.',x:'W Skarbonce 🎓 Prymus i ✨ czysta gra dają po <b>+300 XP</b> (w innych trybach +1000 i +500).'},
+   tower:{t:'🗼 Wieża',ex:'Piętro ma cel 220 pkt. Kończysz z 280 pkt → ★★★ (cel +25% = 275), a następne piętro się odblokowuje.'},
+   duel:{t:'🤠 Pojedynek (Western)',ex:'Wygrywasz pojedynek 512 : 498 → +1 wygrana w tablicy 🤠 i +150 XP. Kto w sezonie ma najwięcej wygranych, zostaje ⭐ Most Wanted.'},
+   ns:{t:'🚑 Na Sygnale',ex:'Zapisujesz Pokera po 1. rzucie → +5 Zapasów. Za 8 Zapasów kupujesz 💀 Pawulonik i skreślasz rywalowi wpisanego Generała – chyba że ma 🛡️ OC.'},
+   train:{t:'🚂 Pociąg osobowy',ex:'Strzałka ▶ stoi na Trójkach. Nawet jeśli wyrzucisz pięć szóstek, wpis idzie do Trójek – w Szkole nie ma skreślania, więc bez trójek wpis będzie ujemny.'},
+   hw:{t:'📚 Najpierw lekcje',ex:'W rundzie 2 wyrzucasz Pokera z piątek – i tak zapisujesz go w Szkole, w Piątkach. Od rundy 4 możesz już wpisać Pokera.'},
+   call:{t:'📣 Słowo się rzekło',ex:'Zapowiadasz Fulla. Po wszystkich rzutach masz tylko trójkę – Full zostaje skreślony (0 pkt).'}},
+  tiT:'Tytuły specjalne',tiL:['<b>⚡ Wszechmogący</b> – za Lorda z ręki (w pierwszym rzucie tury). Złoto-tęczowa poświata.','<b>💉 Łowca Skór</b> – za 10 Pawuloników w Na Sygnale. Czerwono-niebieska poświata koguta.','<b>🎰 800 Club</b> – za 800+ punktów w jednej grze, w dowolnym trybie.','<b>🩺 Ordynator</b> – nosi go lider tablicy wygranych dyżurów Na Sygnale; osiągnięcie zostaje na zawsze.','<b>⚙️ Original 9</b> – tylko dla pierwszych dziewięciu testerów; razem z wyjątkowym kolorem kości.','Tytuł „Mistrz miesiąca” został usunięty (jest Mistrz Sezonu).'],
+  hsX:'W Top 10 zwykłe tryby są u góry, a 🤠 Pojedynek i 🚑 Na Sygnale – niżej, w osobnej sekcji. W obu liczy się liczba wygranych.'},
+ en:{o9N:'Original 9',o9D:'A title only for the first nine testers of the game.',o9Lock:'Original 9 members only',o9Col:'Original 9 · members only',
+  c800N:'800 Club',c800D:'Score 800 or more points in one game (any mode).',
+  ordN:'Chief Physician',ordD:'Reach #1 on the Code Red shifts-won board.',ordLock:'Only the Code Red leader (#1) wears this title',ordNow:'Chief Physician · Code Red leader',
+  fxTi:'New title',fxAch:'Achievement unlocked',fxEq:'Wear title',fxOk:'Great!',fxRetro:'Granted for earlier games',fxOn:'Title equipped',
+  fxS:{almi:'A Lord from the hand – a rarity very few ever see.',lowca:'10 shots of Pavulon. The whole hospital knows your name.',rocket:'800+ points in one game. Welcome to the club.',ordy:'Number 1 in Code Red. The ward is yours.',o9:'One of the first nine. Forever.'},
+  secX:'Duels – wins count',nsBT:'Code Red – shifts won',nsBD:'Ranked by shifts won (counted from version 3.00). The leader wears the 🩺 Chief Physician title.',dlBD:'Duel – ranked by number of wins.',
+  winsH:'Wins',wins:'{n} wins',empty:'Nobody has won a shift yet. Be the first!',allT:'All time',mon:'This month',you:'You',
+  rtMain:'📖 Rules',rtSpec:'⭐ Special modes',rtIntro:'Modes with their own rules. The room host picks the mode; the Tower is played solo from the start screen. Screenshots are from the game.',
+  ex:'Example',moved:'Details of Piggy Bank, Tower, the duel, Code Red and the other modes – with pictures and examples – are on the <b>⭐ Special modes</b> tab.',
+  nsClk:'Clocks',nsZap:'Supplies',nsApt:'Pharmacy – 18 items',nsWin:'Who wins?',zapU:'sup.',
+  nsL:{clk:['Each player has a <b>5:00 clock</b> that runs only during their turn. When it hits zero: <b>FLATLINE</b> – you lose the shift whatever the score.','You have <b>15 s</b> per decision (bar under the dice). When it runs out, the game moves for you: it rolls or writes the best row. While you browse the Pharmacy or pick a target, those 15 s pause – the 5:00 clock keeps running.','☕ Coffee (+10 s) and 🚁 Air Ambulance (+1:30) add time.'],
+   zap:['Supplies go into your <b>R1 Bag</b> (max <b>10</b>) for entries on the chart:','+1 for a positive School entry (Ones–Sixes), +1 for scoring from the hand (after the 1st roll), +2 for an entry above 50 pts.','🃏 Poker: +3 (from the hand +5). 👑 Lord: the bag is full at once (10).'],
+   win:['A shift ends like a normal game – more points wins. Exception: whoever runs out of clock loses at once.','Attacks can be blocked with 🛡️ Paramedic Insurance – the rival has 8 s to decide whether to use the policy.']},
+  M:{pig:{t:'🐷 Piggy Bank',ex:'In turn 1 you score a Full House after the 1st roll → +2 to your Piggy Bank (🐷 2). In turn 3, after three rolls, one six is missing for a General – you spend 1 roll from the bank (🐷 1) and roll on.',x:'In Piggy Bank 🎓 School Ace and ✨ clean game give <b>+300 XP</b> each (in other modes +1000 and +500).'},
+   tower:{t:'🗼 Tower',ex:'A floor’s target is 220 pts. You finish with 280 → ★★★ (target +25% = 275) and the next floor unlocks.'},
+   duel:{t:'🤠 Duel (Western)',ex:'You win a duel 512 : 498 → +1 win on the 🤠 board and +150 XP. Whoever has the most wins in the season becomes ⭐ Most Wanted.'},
+   ns:{t:'🚑 Code Red',ex:'You score a Poker after the 1st roll → +5 Supplies. For 8 Supplies you buy 💀 Pavulon and cross out your rival’s written General – unless they have 🛡️ insurance.'},
+   train:{t:'🚂 Local Train',ex:'The ▶ arrow is on Threes. Even with five sixes your entry goes into Threes – School has no crossing out, so without threes the entry is negative.'},
+   hw:{t:'📚 Homework first',ex:'In round 2 you roll a Poker of fives – you still have to score it in School, in Fives. From round 4 you may write the Poker.'},
+   call:{t:'📣 Call & Roll',ex:'You call Full House. After all rolls you only have three of a kind – Full House is crossed out (0 pts).'}},
+  tiT:'Special titles',tiL:['<b>⚡ Almighty</b> – for a Lord from the hand (on the first roll of a turn). Gold-rainbow glow.','<b>💉 Body Snatcher</b> – for 10 shots of Pavulon in Code Red. Red-and-blue siren glow.','<b>🎰 800 Club</b> – for 800+ points in one game, in any mode.','<b>🩺 Chief Physician</b> – worn by the leader of the Code Red shifts-won board; the achievement stays forever.','<b>⚙️ Original 9</b> – only for the first nine testers; comes with a unique dice colour.','The “Champion of the Month” title was removed (there is Season Champion).'],
+  hsX:'In the Top 10 the normal modes are at the top; 🤠 Duel and 🚑 Code Red are lower, in a separate section. Both count wins.'},
+ de:{o9N:'Original 9',o9D:'Ein Titel nur für die ersten neun Tester des Spiels.',o9Lock:'Nur für Original 9',o9Col:'Original 9 · nur für Mitglieder',
+  c800N:'800 Club',c800D:'Erziele 800 oder mehr Punkte in einem Spiel (jeder Modus).',
+  ordN:'Chefarzt',ordD:'Erreiche Platz 1 der Tabelle gewonnener Schichten in Blaulicht.',ordLock:'Diesen Titel trägt nur der Blaulicht-Spitzenreiter (#1)',ordNow:'Chefarzt · Blaulicht-Spitzenreiter',
+  fxTi:'Neuer Titel',fxAch:'Erfolg freigeschaltet',fxEq:'Titel tragen',fxOk:'Super!',fxRetro:'Für frühere Spiele vergeben',fxOn:'Titel angelegt',
+  fxS:{almi:'Ein Lord aus der Hand – eine Seltenheit, die nur wenige erleben.',lowca:'10-mal Pavulon. Das ganze Krankenhaus kennt deinen Namen.',rocket:'800+ Punkte in einem Spiel. Willkommen im Club.',ordy:'Nummer 1 in Blaulicht. Die Station gehört dir.',o9:'Einer der ersten neun. Für immer.'},
+  secX:'Duelle – Siege zählen',nsBT:'Blaulicht – gewonnene Schichten',nsBD:'Rangliste nach gewonnenen Schichten (gezählt ab Version 3.00). Der Spitzenreiter trägt den Titel 🩺 Chefarzt.',dlBD:'Duell – Rangliste nach Anzahl der Siege.',
+  winsH:'Siege',wins:'{n} Siege',empty:'Noch niemand hat eine Schicht gewonnen. Sei der Erste!',allT:'Ewige Liste',mon:'Dieser Monat',you:'Du',
+  rtMain:'📖 Regeln',rtSpec:'⭐ Spezialmodi',rtIntro:'Modi mit eigenen Regeln. Den Modus wählt der Raum-Host; den Turm spielst du solo vom Startbildschirm. Die Screenshots stammen aus dem Spiel.',
+  ex:'Beispiel',moved:'Details zu Sparschwein, Turm, Duell, Blaulicht und den anderen Modi – mit Bildern und Beispielen – findest du im Tab <b>⭐ Spezialmodi</b>.',
+  nsClk:'Uhren',nsZap:'Vorräte',nsApt:'Apotheke – 18 Artikel',nsWin:'Wer gewinnt?',zapU:'Vorr.',
+  nsL:{clk:['Jeder Spieler hat eine <b>5:00-Uhr</b>, die nur im eigenen Zug läuft. Erreicht sie null: <b>NULLLINIE</b> – du verlierst die Schicht unabhängig von den Punkten.','Für jede Entscheidung hast du <b>15 s</b> (Balken unter den Würfeln). Danach zieht das Spiel für dich: es würfelt oder trägt die beste Zeile ein. Während du in der Apotheke stöberst oder ein Ziel wählst, stehen die 15 s – die 5:00-Uhr läuft weiter.','☕ Kaffee (+10 s) und 🚁 Rettungshubschrauber (+1:30) geben Zeit dazu.'],
+   zap:['Vorräte kommen in deine <b>R1-Tasche</b> (max. <b>10</b>) – für Einträge auf der Karte:','+1 für einen positiven Schul-Eintrag (Einser–Sechser), +1 für einen Eintrag aus der Hand (nach dem 1. Wurf), +2 für einen Eintrag über 50 Pkt.','🃏 Poker: +3 (aus der Hand +5). 👑 Lord: Tasche sofort voll (10).'],
+   win:['Eine Schicht endet wie ein normales Spiel – mehr Punkte gewinnen. Ausnahme: Wem die Uhr abläuft, der verliert sofort.','Angriffe kann die 🛡️ Sanitäter-Haftpflicht blocken – der Gegner hat 8 s, um die Police zu nutzen.']},
+  M:{pig:{t:'🐷 Sparschwein',ex:'In Zug 1 trägst du ein Full House schon nach dem 1. Wurf ein → +2 ins Sparschwein (🐷 2). In Zug 3 fehlt nach drei Würfen eine Sechs zum General – du gibst 1 Wurf aus dem Sparschwein aus (🐷 1) und würfelst weiter.',x:'Im Sparschwein bringen 🎓 Klassenbester und ✨ sauberes Spiel je <b>+300 XP</b> (in anderen Modi +1000 und +500).'},
+   tower:{t:'🗼 Turm',ex:'Eine Etage hat das Ziel 220 Pkt. Du endest mit 280 → ★★★ (Ziel +25% = 275), und die nächste Etage wird freigeschaltet.'},
+   duel:{t:'🤠 Duell (Western)',ex:'Du gewinnst ein Duell 512 : 498 → +1 Sieg auf der 🤠-Tafel und +150 XP. Wer in der Saison die meisten Siege hat, wird ⭐ Most Wanted.'},
+   ns:{t:'🚑 Blaulicht',ex:'Du trägst einen Poker nach dem 1. Wurf ein → +5 Vorräte. Für 8 Vorräte kaufst du 💀 Pavulon und streichst dem Gegner seinen eingetragenen General – außer er hat 🛡️ Haftpflicht.'},
+   train:{t:'🚂 Bummelzug',ex:'Der Pfeil ▶ steht auf Dreier. Selbst mit fünf Sechsen geht der Eintrag in die Dreier – in der Schule gibt es kein Streichen, ohne Dreier wird der Eintrag also negativ.'},
+   hw:{t:'📚 Erst die Hausaufgaben',ex:'In Runde 2 würfelst du einen Fünfer-Poker – du musst ihn trotzdem in der Schule eintragen, bei den Fünfern. Ab Runde 4 darfst du den Poker eintragen.'},
+   call:{t:'📣 Gesagt ist gesagt',ex:'Du sagst Full House an. Nach allen Würfen hast du nur einen Dreier – Full House wird gestrichen (0 Pkt.).'}},
+  tiT:'Spezialtitel',tiL:['<b>⚡ Allmächtiger</b> – für einen Lord aus der Hand (im ersten Wurf eines Zuges). Gold-Regenbogen-Schimmer.','<b>💉 Leichenfledderer</b> – für 10-mal Pavulon in Blaulicht. Rot-blauer Blaulicht-Schimmer.','<b>🎰 800 Club</b> – für 800+ Punkte in einem Spiel, in jedem Modus.','<b>🩺 Chefarzt</b> – trägt der Spitzenreiter der Blaulicht-Siegtabelle; der Erfolg bleibt für immer.','<b>⚙️ Original 9</b> – nur für die ersten neun Tester; mit einer einzigartigen Würfelfarbe.','Der Titel „Monatschampion“ wurde entfernt (es gibt den Saisonmeister).'],
+  hsX:'In den Top 10 stehen die normalen Modi oben; 🤠 Duell und 🚑 Blaulicht weiter unten, in einem eigenen Bereich. In beiden zählen die Siege.'},
+ es:{o9N:'Original 9',o9D:'Un título solo para los nueve primeros testers del juego.',o9Lock:'Solo para Original 9',o9Col:'Original 9 · solo miembros',
+  c800N:'800 Club',c800D:'Consigue 800 puntos o más en una partida (cualquier modo).',
+  ordN:'Jefe de Servicio',ordD:'Llega al n.º 1 de la tabla de guardias ganadas en Código Rojo.',ordLock:'Solo el líder de Código Rojo (#1) lleva este título',ordNow:'Jefe de Servicio · líder de Código Rojo',
+  fxTi:'Nuevo título',fxAch:'Logro desbloqueado',fxEq:'Llevar título',fxOk:'¡Genial!',fxRetro:'Concedido por partidas anteriores',fxOn:'Título puesto',
+  fxS:{almi:'Un Lord de mano: una rareza que muy pocos llegan a ver.',lowca:'10 dosis de Pavulon. Todo el hospital conoce tu nombre.',rocket:'800+ puntos en una partida. Bienvenido al club.',ordy:'Número 1 en Código Rojo. La planta es tuya.',o9:'Uno de los nueve primeros. Para siempre.'},
+  secX:'Duelos – cuentan las victorias',nsBT:'Código Rojo – guardias ganadas',nsBD:'Clasificación por guardias ganadas (contadas desde la versión 3.00). El líder lleva el título 🩺 Jefe de Servicio.',dlBD:'Duelo – clasificación por número de victorias.',
+  winsH:'Victorias',wins:'{n} vict.',empty:'Nadie ha ganado aún una guardia. ¡Sé el primero!',allT:'Histórico',mon:'Este mes',you:'Tú',
+  rtMain:'📖 Reglas',rtSpec:'⭐ Modos especiales',rtIntro:'Modos con reglas propias. El anfitrión de la sala elige el modo; la Torre se juega en solitario desde la pantalla de inicio. Las capturas son del juego.',
+  ex:'Ejemplo',moved:'Los detalles de Hucha, Torre, duelo, Código Rojo y los demás modos – con imágenes y ejemplos – están en la pestaña <b>⭐ Modos especiales</b>.',
+  nsClk:'Relojes',nsZap:'Suministros',nsApt:'Farmacia – 18 artículos',nsWin:'¿Quién gana?',zapU:'sum.',
+  nsL:{clk:['Cada jugador tiene un <b>reloj de 5:00</b> que solo corre en su turno. Si llega a cero: <b>PARADA</b> – pierdes la guardia sin importar los puntos.','Tienes <b>15 s</b> por decisión (barra bajo los dados). Si se agotan, el juego mueve por ti: tira o anota la mejor casilla. Mientras miras la Farmacia o eliges objetivo, esos 15 s se paran – el reloj de 5:00 sigue corriendo.','☕ Café (+10 s) y 🚁 Helicóptero sanitario (+1:30) suman tiempo.'],
+   zap:['Los suministros van a tu <b>Bolsa R1</b> (máx. <b>10</b>) por anotar en la ficha:','+1 por una anotación positiva en la Escuela (Unos–Seises), +1 por anotar de mano (tras la 1.ª tirada), +2 por una anotación de más de 50 pts.','🃏 Póker: +3 (de mano +5). 👑 Lord: la bolsa se llena al instante (10).'],
+   win:['La guardia termina como una partida normal – gana quien tenga más puntos. Excepción: a quien se le acabe el reloj pierde al momento.','Los ataques se pueden bloquear con el 🛡️ Seguro del sanitario – el rival tiene 8 s para decidir si usar la póliza.']},
+  M:{pig:{t:'🐷 Hucha',ex:'En el turno 1 anotas un Full ya tras la 1.ª tirada → +2 a tu Hucha (🐷 2). En el turno 3, tras tres tiradas, te falta un seis para el General – gastas 1 tirada de la Hucha (🐷 1) y sigues tirando.',x:'En la Hucha 🎓 Alumno estrella y ✨ partida limpia dan <b>+300 XP</b> cada uno (en otros modos +1000 y +500).'},
+   tower:{t:'🗼 Torre',ex:'Un piso tiene objetivo de 220 pts. Terminas con 280 → ★★★ (objetivo +25% = 275) y se desbloquea el siguiente piso.'},
+   duel:{t:'🤠 Duelo (Western)',ex:'Ganas un duelo 512 : 498 → +1 victoria en la tabla 🤠 y +150 XP. Quien tenga más victorias en la temporada es ⭐ Most Wanted.'},
+   ns:{t:'🚑 Código Rojo',ex:'Anotas un Póker tras la 1.ª tirada → +5 suministros. Por 8 suministros compras 💀 Pavulon y tachas el General anotado de tu rival – salvo que tenga 🛡️ seguro.'},
+   train:{t:'🚂 Tren de cercanías',ex:'La flecha ▶ está en Treses. Aunque saques cinco seises, la anotación va a Treses – en la Escuela no se tacha, así que sin treses la anotación es negativa.'},
+   hw:{t:'📚 Primero los deberes',ex:'En la ronda 2 sacas un Póker de cincos – aun así lo anotas en la Escuela, en Cincos. Desde la ronda 4 ya puedes anotar el Póker.'},
+   call:{t:'📣 Lo dicho, dicho está',ex:'Cantas Full. Tras todas las tiradas solo tienes un trío – el Full queda tachado (0 pts).'}},
+  tiT:'Títulos especiales',tiL:['<b>⚡ Todopoderoso</b> – por un Lord de mano (en la primera tirada del turno). Brillo dorado arcoíris.','<b>💉 Ladrón de cuerpos</b> – por 10 dosis de Pavulon en Código Rojo. Brillo rojo y azul de sirena.','<b>🎰 800 Club</b> – por 800+ puntos en una partida, en cualquier modo.','<b>🩺 Jefe de Servicio</b> – lo lleva el líder de la tabla de guardias ganadas en Código Rojo; el logro queda para siempre.','<b>⚙️ Original 9</b> – solo para los nueve primeros testers; con un color de dados único.','Se eliminó el título «Campeón del mes» (existe Campeón de Temporada).'],
+  hsX:'En el Top 10 los modos normales están arriba; 🤠 Duelo y 🚑 Código Rojo más abajo, en una sección aparte. En ambos cuentan las victorias.'}};
+
+// ===== 3.00 "Sejf" =====
+const v3=(k,o)=>{let s=(V3[LANG]||V3.pl)[k];if(s==null)s=V3.pl[k];if(typeof s==='string'&&o)s=s.replace(/\{(\w+)\}/g,(m,x)=>o[x]!=null?o[x]:m);return s};
+const E=s=>esc(String(s==null?'':s));
+const LS3=(k,v)=>{try{if(v===undefined)return localStorage[k];if(v===null)localStorage.removeItem(k);else localStorage[k]=v}catch(e){}};
+const myN=()=>{try{return (typeof me!=='undefined'&&me)||LS3('kname')||''}catch(e){return ''}};
+const NOW=()=>{try{return hsNow()}catch(e){return Date.now()}};
+const curM=()=>{try{return hsMk(NOW())}catch(e){return new Date().toISOString().slice(0,7)}};
+const ANIMOK=()=>{try{return typeof animOn==='undefined'||!!animOn}catch(e){return true}};
+
+// ---------- Original 9: members are matched by device id (refId / localStorage.krefid) and/or account login – never by nick ----------
+const O9=[
+ {who:'Michał',dev:['3ngfbrs2xx','pkn3jrnaxx','bc22uozsxx'],acc:['imike1981']}
+];
+function o9Me(){let r='';try{r=String(localStorage.krefid||'')}catch(e){}if(r&&O9.some(m=>m.dev.includes(r)))return true;
+ try{if(typeof ACL!=='undefined'&&ACL&&typeof accReady!=='undefined'&&accReady){const a=String(ACL).toLowerCase();if(O9.some(m=>m.acc.includes(a)))return true}}catch(e){}return false}
+function o9Of(n){if(!n)return false;if(n===myN())return o9Me();try{const x=S&&S.pf&&S.pf[n];return !!(x&&x.o9===1)}catch(e){return false}}
+{const _pm=pfMine;pfMine=function(){const o=_pm.apply(this,arguments);try{if(o&&o9Me())o.o9=1}catch(e){}return o}}
+
+// ---------- titles: remove "Mistrz miesiąca", add Łowca Skór / 800 Club / Ordynator / Original 9 ----------
+const SPEC={almi:1,lowca:1,rocket:1,ordy:1,o9:1};
+function tiAdd(o){if(!PF_UNL.some(x=>x.ty==='ti'&&x.k===o.k))PF_UNL.push(o);if(!PF_TI.includes(o.k))PF_TI.push(o.k)}
+function tiSetup(){
+ for(let i=PF_UNL.length-1;i>=0;i--)if(PF_UNL[i].ty==='ti'&&PF_UNL[i].k==='champ')PF_UNL.splice(i,1);
+ {const j=PF_TI.indexOf('champ');if(j>=0)PF_TI.splice(j,1)}
+ if(PX&&PX.eq&&PX.eq.ti==='champ'){PX.eq.ti='';pxSave();try{pfPubSoon()}catch(e){}}
+ tiAdd({k:'lowca',ty:'ti',a:'lowca'});tiAdd({k:'ordy',ty:'ti',a:'ordy'});
+ if(o9Me())tiAdd({k:'o9',ty:'ti',o9:1});else if(!PF_TI.includes('o9'))PF_TI.push('o9');
+ const NT=(window.__v290&&__v290.NT)||{};
+ ['pl','en','de','es'].forEach(l=>{const V=V3[l];try{const P=PFT[l].ti;P.lowca=(NT[l]&&NT[l].lowcaN)||P.lowca;P.rocket=V.c800N;P.ordy=V.ordN;P.o9=V.o9N}catch(e){}
+  try{const A=ACHT[l];A.n.s800=V.c800N;A.d.s800=V.c800D;A.n.ordy=V.ordN;A.d.ordy=V.ordD}catch(e){}
+  try{const C=(I18N[l]||{}).colNames;if(C)C.o9='Original 9'}catch(e){}});
+ if(!AL.some(a=>a[0]==='ordy'))AL.push(['ordy','🩺','m']);
+ {const a=AL.find(a=>a[0]==='s800');if(a)a[1]='🎰'}
+ try{achBadge()}catch(e){}}
+try{tiSetup()}catch(e){console.warn('v300 ti',e)}
+function o9Late(){try{if(o9Me())tiAdd({k:'o9',ty:'ti',o9:1})}catch(e){}}
+setTimeout(o9Late,3000);setTimeout(o9Late,12000);
+{const _h=pfHas;pfHas=function(ty,k,lv,u){if(ty==='ti'){if(k==='o9')return o9Me();if(k==='ordy')return ordMe();if(k==='champ')return false}return _h.apply(this,arguments)}}
+{const _l=pfLockTxt;pfLockTxt=function(it){if(it&&it.ty==='ti'){if(it.k==='ordy')return v3('ordLock');if(it.k==='o9')return v3('o9Lock')}return _l.apply(this,arguments)}}
+
+// ---------- spectacular title styling: decorate every place that prints a title ----------
+let TN=null;
+function tnBuild(){TN={};const NT=(window.__v290&&__v290.NT)||{};const add=(k,s)=>{if(!s)return;(TN[k]=TN[k]||new Set()).add(String(s).trim().toLowerCase())};
+ ['pl','en','de','es'].forEach(l=>{const V=V3[l];add('almi',NT[l]&&NT[l].almiN);add('lowca',NT[l]&&NT[l].lowcaN);add('rocket',V.c800N);add('ordy',V.ordN);add('o9',V.o9N);try{const P=PFT[l].ti;['almi','lowca','rocket','ordy','o9'].forEach(k=>add(k,P[k]))}catch(e){}})}
+function tiKind(s){if(!TN)tnBuild();s=String(s||'').replace(/^[^\p{L}\p{N}]+/u,'').split(' · ')[0].trim().toLowerCase();for(const k in TN)if(TN[k].has(s))return k;return ''}
+const TSEL='.pfti,small.pftl,.a8t small,.k8tiv,.pftg';
+function tiDeco(){document.querySelectorAll(TSEL).forEach(el=>{const k=el.classList.contains('lk')?'':tiKind(el.textContent),c=el.dataset.tix||'';if(k===c)return;if(c)el.classList.remove('tix','tix-'+c);if(k){el.classList.add('tix','tix-'+k);el.dataset.tix=k}else delete el.dataset.tix})}
+let tdT=0;function tiSoon(){if(tdT)return;tdT=setTimeout(()=>{tdT=0;try{tiDeco()}catch(e){}},120)}
+try{new MutationObserver(tiSoon).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+setTimeout(tiSoon,500);
+
+// ---------- unlock FX (full screen) ----------
+const FXA={almi:'almi',lowca:'lowca',s800:'rocket',ordy:'ordy'};let RETRO=false;const FXQ=[];let fxBusy=false;
+const FXI={almi:'⚡',lowca:'💉',rocket:'800',ordy:'🩺',o9:'9'};
+function fxBadge(k){if(k==='rocket')return '<div class="v3b v3b-800"><b>800</b><small>CLUB</small></div>';if(k==='o9')return '<div class="v3b v3b-o9"><img src="o9-patch.webp" alt="Original 9" width="240" height="72"></div>';
+ return '<div class="v3b v3b-'+k+'"><span>'+FXI[k]+'</span></div>'}
+function fxShow(k,retro){FXQ.push({k,retro:!!retro});if(!fxBusy)fxNext()}
+function fxNext(){const x=FXQ.shift();if(!x){fxBusy=false;return}fxBusy=true;const k=x.k;let nm=k;try{nm=pt('ti')[k]||k}catch(e){}
+ const o=document.createElement('div');o.id='v3fx';o.className='v3fx k-'+k+(ANIMOK()?'':' still');o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ let sp='';for(let i=0;i<18;i++)sp+='<i style="--a:'+(i*20)+'deg;--d:'+(Math.random()*.6).toFixed(2)+'s;--r:'+(110+Math.random()*70|0)+'px"></i>';
+ const can=k==='ordy'?ordMe():true;
+ o.innerHTML='<div class="v3fxb"></div><div class="v3fxc"><div class="v3fxr"></div><div class="v3fxs">'+sp+'</div>'+fxBadge(k)+'<p class="v3fxl">'+E(v3('fxTi'))+'</p><h2 class="v3fxn tix tix-'+k+'">'+E(nm)+'</h2><p class="v3fxd">'+E((v3('fxS')||{})[k]||'')+'</p>'+(x.retro?'<p class="v3fxo">'+E(v3('fxRetro'))+'</p>':'')+
+  '<div class="v3fxa">'+(can?'<button type="button" class="v3eq">'+E(v3('fxEq'))+'</button>':'')+'<button type="button" class="alt v3ok">'+E(v3('fxOk'))+'</button></div></div>';
+ document.body.appendChild(o);const close=()=>{o.classList.add('out');setTimeout(()=>{o.remove();setTimeout(fxNext,250)},260)};
+ o.querySelector('.v3ok').onclick=close;const eq=o.querySelector('.v3eq');if(eq)eq.onclick=()=>{try{if(pfEquip('ti',k)){toast(v3('fxOn'));try{pfRoomSync()}catch(e){}}}catch(e){}close()};
+ try{if(k==='o9')rev();else if(k==='lowca')siren();else if(window.fxSig)fxSig('fan')}catch(e){}try{window.fxHap&&fxHap('lvl')}catch(e){}}
+{const _au=achUnlock;achUnlock=function(id){const r=_au.apply(this,arguments);try{if(r&&FXA[id]){const rt=RETRO;setTimeout(()=>fxShow(FXA[id],rt),rt?600:1600)}}catch(e){}return r}}
+
+// ---------- retroactive grants from data on this device ----------
+function retro(){RETRO=true;try{const ns=pxMyNames();
+ let al=!!(PX&&PX.c&&PX.c.fl>0);
+ if(!al){const A=gsLoadAll();for(const id in A){const o=A[id];if(!o||!Array.isArray(o.m)||!Array.isArray(o.p))continue;const mi=o.p.findIndex(p=>p&&ns.has(String(p.n||'').toLowerCase()));if(mi<0)continue;
+   if(o.m.some(e=>Array.isArray(e)&&e[0]===mi&&e[1]==='lord'&&typeof e[2]==='number'&&e[2]>0&&e[3]===1)){al=true;break}}}
+ if(al)achUnlock('almi');
+ let b8=false;try{(typeof HS!=='undefined'&&Array.isArray(HS)?HS:[]).forEach(e=>{if(e&&+e.s>=800&&ns.has(String(e.n||'').toLowerCase()))b8=true})}catch(e){}
+ try{(PX.r||[]).forEach(x=>{if(x&&+x.s>=800)b8=true})}catch(e){}
+ try{const b=JSON.parse(LS3('kbpm')||'{}');for(const k in b)if(b[k]&&+b[k].s>=800)b8=true}catch(e){}
+ if(b8)achUnlock('s800');
+ if((parseInt(LS3('knspaw'),10)||0)>=10)achUnlock('lowca');
+}catch(e){console.warn('v300 retro',e)}RETRO=false}
+[2500,10000,30000].forEach(ms=>setTimeout(retro,ms));
+setTimeout(()=>{try{if(o9Me()&&!LS3('ko9fx')){LS3('ko9fx','1');tiAdd({k:'o9',ty:'ti',o9:1});fxShow('o9',false)}}catch(e){}},4000);
+
+// ---------- Na Sygnale wins board (retained MQTT, one message per device: kosci-online/ns/v1/{a|m/<YYYY-MM>}/<device>) ----------
+const NST='kosci-online/ns/v1/',KOK=/^[A-Za-z0-9_-]{3,24}$/,NB={};let nsAtt=null,nsSub={},nsReady=false,nsPend=true,nsRdT=0;
+function nsDev(){try{const r=refId();if(r&&KOK.test(r))return r}catch(e){}let d=LS3('kdldev');if(!d||!KOK.test(d)){d='d'+Math.random().toString(36).slice(2,12);LS3('kdldev',d)}return d}
+function myNS(){let o;try{o=JSON.parse(LS3('knsw')||'null')}catch(e){}if(!o||typeof o!=='object')o={};const n=x=>Math.max(0,Math.min(1e5,Math.floor(+x||0))),m=curM();
+ return {a:{w:n(o.a&&o.a.w),t:+(o.a&&o.a.t)||0},m:o.m&&o.m.k===m?{k:m,w:n(o.m.w),t:+o.m.t||0}:{k:m,w:0,t:0},g:Array.isArray(o.g)?o.g.filter(x=>typeof x==='string').slice(-100):[]}}
+function nsEntry(w,t){const e={n:'',w,t};try{e.n=hsClean(myN())}catch(x){e.n=String(myN()).slice(0,20)}try{const u=pfLoginOk((typeof ACL!=='undefined'&&typeof accReady!=='undefined'&&accReady&&ACL)||'');if(u)e.u=u}catch(x){}
+ try{const a=avOk(MYAV);if(a)e.av=a}catch(x){}try{const c=hsCC(myCC);if(c)e.cc=c}catch(x){}try{const l=pfLvNow();if(l)e.l=l}catch(x){}return e}
+function nsSan(e){if(!e||typeof e!=='object')return null;const w=Math.floor(+e.w);if(!(w>=0&&w<=1e5))return null;const o={n:'',w,t:+e.t||0};try{o.n=hsClean(e.n)}catch(x){o.n=String(e.n||'').slice(0,20)}if(!o.n)return null;
+ try{const u=pfLoginOk(e.u);if(u)o.u=u}catch(x){}try{const a=avOk(e.av);if(a)o.av=a}catch(x){}try{const c=hsCC(e.cc);if(c)o.cc=c}catch(x){}try{const l=pfLvOk(e.l);if(l)o.l=l}catch(x){}return o}
+function nsLocal(){const o=myNS(),d=nsDev(),put=(s,v)=>{NB[s]=NB[s]||{};if(v.w>0)NB[s][d]=nsEntry(v.w,v.t);else delete NB[s][d]};put('a',o.a);put('m/'+o.m.k,o.m)}
+function nsBoard(s){nsLocal();const g={};Object.entries(NB[s]||{}).forEach(([k,e])=>{const id=e.u?'u:'+e.u.toLowerCase():'d:'+k,o=g[id];if(!o)g[id]=Object.assign({id,ks:[k]},e);else{o.w+=e.w;o.ks.push(k);if(e.t>o.t){o.t=e.t;o.n=e.n;if(e.av)o.av=e.av;if(e.l)o.l=e.l;if(e.cc)o.cc=e.cc}}});
+ const d=nsDev();return Object.values(g).filter(e=>e.w>0).sort((a,b)=>b.w-a.w||a.t-b.t).map((e,i)=>Object.assign(e,{r:i+1,me:e.ks.includes(d)}))}
+function ordHolder(){return nsBoard('a')[0]||null}
+function ordMe(){const h=ordHolder();return !!(h&&h.me)}
+function nsMsg(tp,m){if(typeof tp!=='string'||tp.indexOf(NST)!==0)return;const r=tp.slice(NST.length).split('/');let s,k;if(r[0]==='a'&&r.length===2){s='a';k=r[1]}else if(r[0]==='m'&&r.length===3){s='m/'+r[1];k=r[2]}else return;
+ if(!KOK.test(k||''))return;const raw=m==null?'':m.toString();NB[s]=NB[s]||{};if(k===nsDev())return nsRefresh();if(!raw){delete NB[s][k];return nsRefresh()}let e;try{e=nsSan(JSON.parse(raw))}catch(x){return}if(!e)return;
+ const o=NB[s][k];if(o&&((+o.w||0)>e.w||((+o.w||0)===e.w&&(+o.t||0)>(+e.t||0))))return;NB[s][k]=e;nsReady=true;nsRefresh()}
+function nsSubAll(){try{if(typeof hsCli==='undefined'||!hsCli||!hsCli.connected)return;const want=[NST+'a/+',NST+'m/'+curM()+'/+'];want.forEach(tp=>{if(!nsSub[tp]){nsSub[tp]=1;hsCli.subscribe(tp,{qos:1});clearTimeout(nsRdT);nsRdT=setTimeout(()=>{nsReady=true;nsRefresh()},3000)}});
+ Object.keys(nsSub).forEach(tp=>{if(!want.includes(tp)){try{hsCli.unsubscribe(tp)}catch(e){}delete nsSub[tp]}})}catch(e){}}
+function nsList(){const o=myNS(),d=nsDev(),L=[];if(o.a.w>0)L.push([NST+'a/'+d,JSON.stringify(nsEntry(o.a.w,o.a.t))]);if(o.m.w>0)L.push([NST+'m/'+o.m.k+'/'+d,JSON.stringify(nsEntry(o.m.w,o.m.t))]);return L}
+function nsXpub(L){try{if(!L.length||typeof SERVERS==='undefined'||typeof mqtt==='undefined')return;let h='';try{h=hsU}catch(e){}SERVERS.forEach(([u,o])=>{if(u===h)return;let c;try{c=mqtt.connect(u,Object.assign({connectTimeout:12000,reconnectPeriod:0,clientId:'z'+Math.random().toString(16).slice(2,10)},o))}catch(e){return}
+  const kill=setTimeout(()=>{try{c.end(true)}catch(e){}},16000);c.on('connect',()=>{L.forEach(p=>{try{c.publish(p[0],p[1],{qos:1,retain:true})}catch(e){}});setTimeout(()=>{clearTimeout(kill);try{c.end()}catch(e){}},1500)});c.on('error',()=>{})})}catch(e){}}
+function nsPub(){if(!nsPend)return;try{if(typeof hsCli==='undefined'||!hsCli||!hsCli.connected)return;const L=nsList();L.forEach(p=>hsCli.publish(p[0],p[1],{qos:1,retain:true}));nsPend=false;nsXpub(L)}catch(e){}}
+function nsAttach(){try{if(typeof hsCli==='undefined'||!hsCli||hsCli===nsAtt)return;nsAtt=hsCli;nsSub={};const c=hsCli;c.on('message',nsMsg);c.on('connect',()=>{nsSub={};nsSubAll();nsPub()});if(c.connected){nsSubAll();nsPub()}}catch(e){}}
+setInterval(()=>{nsAttach();nsSubAll();nsPub();try{ordCheck()}catch(e){}},2000);setTimeout(nsAttach,400);
+let nrT=0;function nsRefresh(){clearTimeout(nrT);nrT=setTimeout(()=>{try{ordCheck()}catch(e){}try{const o=$('rov');if(o&&!o.hidden&&o.dataset.hs&&HSM==='ns')nsView()}catch(e){}},150)}
+function ordCheck(){if(!nsReady)return;const mine=ordMe();if(mine)achUnlock('ordy');else if(PX&&PX.eq&&PX.eq.ti==='ordy'){PX.eq.ti='';pxSave();try{pfPubSoon()}catch(e){}try{pfRoomSync()}catch(e){}}}
+function nsResult(g){if(!g||!g.players||K.modeOf(g)!=='ns'||g.phase!=='end'||g.players.length!==2||g.players.some(p=>p.left))return null;const nd=K.ndOf(g);
+ if(g.ns&&g.ns.dead){const di=(g.ns.dead|0)-1;if(di<0||di>1)return null;return {w:1-di}}if(g.players.some(p=>!K.done(p,nd)))return null;const T=g.players.map(p=>K.totals(p.sheet,nd).total);if(T[0]===T[1])return null;return {w:T[0]>T[1]?0:1}}
+function nsRecord(g){const r=nsResult(g);if(!r)return false;if(typeof me==='undefined'||!me||g.players[r.w].name!==me)return false;const gid=String(g.gid||'');if(!gid)return false;const o=myNS();if(o.g.includes(gid))return false;
+ const t=NOW();o.g.push(gid);o.a.w++;o.a.t=t;o.m.w++;o.m.t=t;LS3('knsw',JSON.stringify(o));nsPend=true;nsPub();nsRefresh();return true}
+function nsName(){try{const s=t('m_ns');if(s&&s!=='m_ns')return s}catch(e){}try{return __v290.nt('m_ns')}catch(e){return 'Na Sygnale'}}
+function sName(m){try{const s=t('s_'+m);if(s&&s!=='s_'+m)return s}catch(e){}return m==='ns'?nsName():m}
+function nCell(e){let fl='',av='',at='',ch='';try{fl=flagHTML(e.cc,true)}catch(x){}try{av=avHTML(e.av,'avh')}catch(x){}try{at=pfAttrs({n:e.n,u:e.u||'',l:e.l||0,av:e.av||'',cc:e.cc||''})}catch(x){}try{ch=e.l?pfChip(e.l):''}catch(x){}
+ return '<span class="hsn">'+fl+av+'<span class="hsnn pfn" role="button" tabindex="0"'+at+'>'+E(e.n)+ch+'</span>'+(e.me?' <small class="w7me">('+E(v3('you'))+')</small>':'')+'</span>'}
+let NSC='a';
+function nsView(){try{fltHide()}catch(e){}const o=$('rov');o.dataset.hs=1;try{HSTAB=6}catch(e){}
+ let md=['1','2','3'];try{md=[hsCup('#ffcf33','#a87800'),hsCup('#d9dde3','#7d8590'),hsCup('#d98b4a','#8a4f1d')]}catch(e){}
+ const B=nsBoard(NSC==='m'?'m/'+curM():'a'),top=B.slice(0,10),mine=B.find(e=>e.me);
+ let h='<div class="rhead"><b>'+t('hsT')+'</b><button id="rclose">'+t('hsClose')+' ✕</button></div><div class="rbody hsb dlhs v3ns"><div class="hstabs hsmodes" role="tablist" aria-label="'+E(t('modeLbl'))+'">'+HS_MODES.map(m=>'<button role="tab" data-m="'+m+'" class="hstab hsm" aria-selected="false"><span class="hmi">'+MI_[m]+'</span><span class="hmn">'+E(sName(m))+'</span></button>').join('')+'</div>'
+  +'<p class="hsmdesc"><b>🚑 '+E(nsName())+'</b> – '+E(v3('nsBD'))+'</p><div class="w7mon v3nsc" role="tablist">'+[['a','🏆 '+v3('allT')],['m','📅 '+v3('mon')]].map(([k,l])=>'<button role="tab" type="button" data-c="'+k+'" class="'+(NSC===k?'on':'')+'" aria-selected="'+(NSC===k)+'">'+E(l)+'</button>').join('')+'</div>';
+ if(!top.length)h+='<div class="hsempty"><div class="hei">🚑</div><p>'+E(v3('empty'))+'</p></div>';
+ else{const row=e=>'<tr class="r'+e.r+(e.me?' dlme':'')+(e.r===1&&NSC==='a'?' v3ordr':'')+'"><td>'+(md[e.r-1]||e.r)+'</td><td>'+nCell(e)+(e.r===1&&NSC==='a'?' <small class="pftl v3ordc">🩺 '+E(v3('ordN'))+'</small>':'')+'</td><td><b>'+E(v3('wins',{n:e.w}))+'</b></td></tr>';
+  h+='<table class="hst dlhst w7t"><thead><tr><th>#</th><th>'+t('hsName')+'</th><th>'+E(v3('winsH'))+'</th></tr></thead><tbody>'+top.map(row).join('')+(mine&&mine.r>10?'<tr class="w7gap"><td colspan="3">⋯</td></tr>'+row(mine):'')+'</tbody></table>'}
+ o.innerHTML=h+'<p class="small hsst">'+(nsReady?'🟢 online':'🟠 offline – local')+'</p></div>';o.hidden=false;document.body.style.overflow='hidden';
+ o.querySelectorAll('.hsmodes [data-m]').forEach(b=>b.onclick=()=>{HSM=b.dataset.m;openHS()});o.querySelectorAll('.v3nsc [data-c]').forEach(b=>b.onclick=()=>{NSC=b.dataset.c;nsView()});
+ $('rclose').onclick=()=>{delete o.dataset.hs;try{HSTAB=0;HSSC='all'}catch(e){}HSM='';closeRules()};hsSect()}
+window.__v300ns={nsBoard,nsRecord,nsResult,ordMe,myNS,get ready(){return nsReady},set ready(v){nsReady=v},nsView,NB};
+
+// ---------- Top 10: normal modes on top, the two duel-type modes in their own section below (both ranked by wins) ----------
+let WANTMW=false;
+{const _o=openHS;openHS=function(){try{if(!HSM&&G&&K.modeOf(G)==='ns')HSM='ns';if(HSM==='ns')return nsView()}catch(e){console.warn(e)}if(HSM==='duel')WANTMW=true;const r=_o.apply(this,arguments);try{hsSect()}catch(e){}return r}}
+function hsSect(){const o=$('rov');if(!o||o.hidden||!o.dataset.hs)return;const row=o.querySelector('.hsmodes');if(!row||o.querySelector('.v3hsx'))return;const cur=HSM;
+ row.querySelectorAll('[data-m="duel"],[data-m="ns"]').forEach(b=>b.remove());if(cur==='duel'||cur==='ns')row.querySelectorAll('.on').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-selected','false')});
+ const box=document.createElement('div');box.className='v3hsx';box.innerHTML='<div class="v3hsxl"><span>⚔️ '+E(v3('secX'))+'</span></div><div class="hstabs v3hsxr" role="tablist">'+['duel','ns'].map(m=>'<button role="tab" type="button" data-m="'+m+'" class="hstab hsm v3x-'+m+(m===cur?' on':'')+'" aria-selected="'+(m===cur)+'"><span class="hmi">'+MI_[m]+'</span><span class="hmn">'+E(sName(m))+'</span></button>').join('')+'</div>';
+ row.after(box);box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{HSM=b.dataset.m;openHS()});
+ if(cur==='duel'&&WANTMW){WANTMW=false;const mw=o.querySelector('.w7seg [data-v="mw"]');if(mw&&!mw.classList.contains('on'))setTimeout(()=>{try{mw.click()}catch(e){}},0)}}
+try{new MutationObserver(()=>{try{hsSect()}catch(e){}}).observe($('rov'),{childList:true})}catch(e){}
+
+// ---------- Wall of Fame / season card: a profile opened from there must sit on top ----------
+function gdvTop(){const g=$('gdv');if(!g)return;const vis=id=>{const e=$(id);return !!(e&&!e.hidden&&getComputedStyle(e).display!=='none')};const up=!g.hidden&&(vis('szov')||vis('wofov')||vis('sumov'));g.classList.toggle('pftop',up)}
+try{new MutationObserver(gdvTop).observe($('gdv'),{attributes:true,attributeFilter:['hidden','class']})}catch(e){}
+
+// ---------- Original 9 dice ----------
+{const _d=dieHTML;dieHTML=function(st,v,cls,i){let h=_d.apply(this,arguments);if(st==='o9')h=h.replace('class="die st-o9','class="die st-o9 f'+(v>=1&&v<=6?v:0));return h}}
+{const _c=colOf;colOf=function(n){const c=_c.apply(this,arguments);if(c==='o9'&&!o9Of(n))return 'black';return c}}
+{const _dp=drawPickers;drawPickers=function(){const r=_dp.apply(this,arguments);try{if(o9Me())document.querySelectorAll('.pick').forEach(p=>{if(p.querySelector('.pgo9'))return;
+  p.insertAdjacentHTML('beforeend','<div class="pg pgo9" role="radiogroup" aria-label="Original 9"><b>⚙️ '+E(v3('o9Col'))+'</b> <span class="sw'+(myCol==='o9'?' on':'')+'" role="radio" aria-checked="'+(myCol==='o9')+'" tabindex="0" data-c="o9" title="Original 9" aria-label="Original 9">'+dieHTML('o9',5,'mini')+'</span></div>');
+  const sw=p.querySelector('.pgo9 .sw'),go=()=>{myCol='o9';LS3('kcol','o9');const dd=$('dcol');if(dd)dd.open=false;drawPickers();try{dcSum()}catch(e){}try{if(S&&typeof me!=='undefined'&&me){S.col=S.col||{};S.col[me]='o9';publish()}}catch(e){}};
+  sw.onclick=go;sw.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}}})}catch(e){}return r}}
+setTimeout(()=>{try{if(o9Me())drawPickers()}catch(e){}},3500);
+
+// badge above the dice + engine rev while an Original 9 member rolls (visible / audible to everybody at the table)
+function o9Badge(pop){const d=$('dice');if(!d||!d.parentElement)return;let b=$('o9pt');let on=false;try{const P=G&&G.players&&G.players[G.cur];on=!!(P&&G.phase!=='end'&&G.rolls>0&&o9Of(P.name))}catch(e){}
+ if(!b){if(!on)return;b=document.createElement('div');b.id='o9pt';b.className='o9pt';b.setAttribute('aria-label','Original 9');b.innerHTML='<img src="o9-patch.webp" alt="Original 9" width="120" height="36" decoding="async">';d.before(b)}
+ if(b.nextElementSibling!==d)d.before(b);b.hidden=!on;if(on&&pop&&ANIMOK()){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{o9Badge(false)}catch(e){}try{if(G&&G.phase==='end'&&K.modeOf(G)==='ns')nsRecord(G)}catch(e){}return r}}
+{const _s=sounds;sounds=function(g,anim){const r=_s.apply(this,arguments);try{if(anim&&g&&g.players){const P=g.players[g.cur];if(P&&o9Of(P.name)){o9Badge(true);rev()}}}catch(e){}return r}}
+function sfx(fn){try{if(typeof sndOn==='undefined'||!sndOn)return false;const a=ac();if(!a)return false;const go=()=>{try{fn(a,a._m||a.destination)}catch(e){}};if(a.state==='running')go();else a.resume().then(go).catch(()=>{});return true}catch(e){return false}}
+// synthesized V-twin: two detuned low oscillators, "putt-putt" amplitude pulse that speeds up with the revs, resonant low-pass sweep
+function rev(){return sfx((a,out)=>{const T=a.currentTime+.02,D=1.25;const g=a.createGain();g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(.2,T+.07);g.gain.setValueAtTime(.2,T+.7);g.gain.exponentialRampToValueAtTime(.0001,T+D);
+ const lp=a.createBiquadFilter();lp.type='lowpass';lp.Q.value=5;lp.frequency.setValueAtTime(240,T);lp.frequency.linearRampToValueAtTime(1250,T+.36);lp.frequency.linearRampToValueAtTime(360,T+D);
+ const f=(o,m)=>{o.frequency.setValueAtTime(36*m,T);o.frequency.exponentialRampToValueAtTime(112*m,T+.34);o.frequency.exponentialRampToValueAtTime(74*m,T+.62);o.frequency.exponentialRampToValueAtTime(40*m,T+D)};
+ const o1=a.createOscillator();o1.type='sawtooth';f(o1,1);const o2=a.createOscillator();o2.type='square';f(o2,.5);o2.detune.value=-14;const g2=a.createGain();g2.gain.value=.45;o2.connect(g2);
+ const am=a.createGain();am.gain.value=.62;const lfo=a.createOscillator();lfo.type='square';lfo.frequency.setValueAtTime(10,T);lfo.frequency.exponentialRampToValueAtTime(30,T+.34);lfo.frequency.exponentialRampToValueAtTime(12,T+D);const ld=a.createGain();ld.gain.value=.38;lfo.connect(ld).connect(am.gain);
+ o1.connect(lp);g2.connect(lp);lp.connect(am).connect(g).connect(out);[o1,o2,lfo].forEach(o=>{o.start(T);o.stop(T+D+.05)})})}
+function siren(){return sfx((a,out)=>{const T=a.currentTime+.02;const o=a.createOscillator(),g=a.createGain();o.type='triangle';for(let i=0;i<4;i++){o.frequency.setValueAtTime(960,T+i*.32);o.frequency.setValueAtTime(720,T+i*.32+.16)}
+ g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(.14,T+.04);g.gain.setValueAtTime(.14,T+1.15);g.gain.exponentialRampToValueAtTime(.0001,T+1.35);o.connect(g).connect(out);o.start(T);o.stop(T+1.4)})}
+window.__v300={O9,o9Me,o9Of,tiKind,tiDeco,fxShow,retro,rev,siren,hsSect,gdvTop,get FXQ(){return FXQ}};
+
+// ---------- Rules: "⭐ Special modes" tab with in-app screenshots, explanations and examples ----------
+const RIMG=k=>'rules/'+k+'-'+(LANG==='pl'?'pl':'en')+'.webp';
+const RORD=['pig','tower','duel','ns','train','hw','call'];
+function modeRule(k){const r=RT[LANG]||RT.pl;if(k==='tower')return (r.tower||[]).slice();if(k==='duel')return (r.duel||[]).slice();
+ const it=(r.modes||[]).find(x=>String(x).indexOf('<b>'+MI_[k])===0);if(!it)return [];return [String(it).replace(/^<b>[^<]*<\/b>\s*(\([^)]*\)\s*)?[–-]\s*/,'')]}
+function mTitle(k){const M=(v3('M')||{})[k]||{};if(k==='tower')return M.t;try{const s=t('m_'+k);if(s&&s!=='m_'+k)return MI_[k]+' '+s}catch(e){}if(k==='ns')return '🚑 '+nsName();return M.t}
+function fig(k,alt){return '<figure class="v3fig"><img loading="lazy" decoding="async" src="'+RIMG(k)+'" alt="'+E(alt)+'"></figure>'}
+function nsApt(){const NT=(window.__v290&&__v290.NT)||{},N=NT[LANG]||NT.pl||{},IT=K.NS_IT||[];const tabs=[['me','tab_me'],['op','tab_op'],['rs','tab_rs']];
+ return tabs.map(([g,tk])=>'<h4 class="v3apth">'+E(N[tk]||g)+'</h4><ul class="v3apt">'+IT.filter(x=>x.t===g).map(x=>'<li><span class="v3api">'+x.ic+'</span><span class="v3apn"><b>'+E((N.i||{})[x.k]||x.k)+'</b><small>'+E((N.d||{})[x.k]||'')+'</small></span><span class="v3apc">'+x.c+'<small>'+E(v3('zapU'))+'</small></span></li>').join('')+'</ul>').join('')}
+function specHTML(){const M=v3('M')||{},L=v3('nsL')||{};let h='<p class="v3ri">'+E(v3('rtIntro'))+'</p><nav class="v3rn">'+RORD.map(k=>'<a href="#v3m-'+k+'">'+E(mTitle(k))+'</a>').join('')+'</nav>';
+ RORD.forEach(k=>{const m=M[k]||{},title=mTitle(k);h+='<section class="v3m" id="v3m-'+k+'"><h2>'+E(title)+'</h2>'+fig(k,title);
+  if(k==='ns'){const ul=a=>'<ul>'+(a||[]).map(x=>'<li>'+x+'</li>').join('')+'</ul>';let d='';try{d=__v290.nt('d_ns')}catch(e){}
+   h+='<p>'+E(d)+'</p><h3>⏱️ '+E(v3('nsClk'))+'</h3>'+ul(L.clk)+'<h3>🎒 '+E(v3('nsZap'))+'</h3>'+ul(L.zap)+'<h3>💊 '+E(v3('nsApt'))+'</h3>'+fig('apteka',v3('nsApt'))+nsApt()+'<h3>🏁 '+E(v3('nsWin'))+'</h3>'+ul(L.win)}
+  else{h+='<ul>'+modeRule(k).map(x=>'<li>'+x+'</li>').join('')+'</ul>';if(k==='duel'&&window.dlRulesCosts)try{h+=dlRulesCosts()}catch(e){}}
+  if(m.x)h+='<p class="note">'+m.x+'</p>';if(m.ex)h+='<div class="ex v3ex"><b>💡 '+E(v3('ex'))+':</b> '+E(m.ex)+'</div>';h+='</section>'});
+ return h}
+function rulesTabs(tab){const o=$('rov');if(!o||o.dataset.hs)return;const head=o.querySelector('.rhead'),body=o.querySelector('.rbody');if(!head||!body||o.querySelector('.v3rt'))return;
+ // main tab: drop the Tower / duel sections (they live on the special tab now) and add pointers + new titles
+ ['rs13','rs16'].forEach(id=>{const s=body.querySelector('#'+id);if(s)s.remove();const a=body.querySelector('nav a[href="#'+id+'"]');if(a&&a.parentElement)a.parentElement.remove()});
+ const s8=body.querySelector('#rs8');if(s8)s8.insertAdjacentHTML('beforeend','<p class="note v3mv">⭐ '+v3('moved')+'</p>');
+ const s9=body.querySelector('#rs9');if(s9)s9.insertAdjacentHTML('beforeend','<h3 class="v3tih">'+E(v3('tiT'))+'</h3><ul class="v3til">'+(v3('tiL')||[]).map(x=>'<li>'+x+'</li>').join('')+'</ul>');
+ const s10=body.querySelector('#rs10 ul');if(s10)s10.insertAdjacentHTML('beforeend','<li>'+v3('hsX')+'</li>');
+ head.insertAdjacentHTML('afterend','<div class="v3rt" role="tablist"><button type="button" role="tab" data-t="main">'+E(v3('rtMain'))+'</button><button type="button" role="tab" data-t="spec">'+E(v3('rtSpec'))+'</button></div>');
+ const sp=document.createElement('div');sp.className='rbody v3spec';sp.innerHTML=specHTML();body.after(sp);
+ sp.querySelectorAll('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();const x=sp.querySelector(a.getAttribute('href'));if(x)x.scrollIntoView({behavior:'smooth'})});
+ const set=t_=>{o.querySelectorAll('.v3rt [data-t]').forEach(b=>{const on=b.dataset.t===t_;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});body.hidden=t_!=='main';sp.hidden=t_!=='spec';try{(t_==='main'?body:sp).scrollTop=0;o.scrollTop=0}catch(e){}};
+ o.querySelectorAll('.v3rt [data-t]').forEach(b=>b.onclick=()=>set(b.dataset.t));set(tab||'main')}
+{const _or=openRules;openRules=function(tab){try{delete $('rov').dataset.hs}catch(e){}const r=_or.apply(this,arguments);try{rulesTabs(typeof tab==='string'?tab:'main')}catch(e){console.warn('v300 rules',e)}return r}}
+window.__v300r={rulesTabs,specHTML,RORD};
 
 })();
 </script>
