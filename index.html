@@ -4474,7 +4474,7 @@ function applyLook(){document.querySelectorAll('#dice .die').forEach((d,i)=>{let
  d.style.setProperty('--lx',x.toFixed(1)+'px');d.style.setProperty('--ly',y.toFixed(1)+'px')})}
 setInterval(()=>{if(!animOn||document.hidden)return;const i=Math.floor(Math.random()*6);LOOK[i]=Math.random()<.3?[0,0]:[Math.random()*4.4-2.2,Math.random()*3-1.5];applyLook()},700);
 let raf=0;addEventListener('pointermove',e=>{if(!animOn||e.pointerType!=='mouse')return;ptr=[e.clientX,e.clientY];ptrT=Date.now();if(!raf)raf=requestAnimationFrame(()=>{raf=0;applyLook()})},{passive:true});
-const APP_VERSION='202612021426';
+const APP_VERSION='202612021521';
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
 async function checkVersion(){try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/APP_VERSION='(\d+)'/);
  if(m&&m[1]!==APP_VERSION&&m[1]>APP_VERSION){if(!sessionStorage['kreload_'+m[1]]){sessionStorage['kreload_'+m[1]]=1;const q=new URLSearchParams(location.search);q.set('r',m[1]);location.replace(location.pathname+'?'+q)}
@@ -11812,7 +11812,7 @@ window.__v290tap=()=>{const st=document.querySelector('#prmv .prmset');if(st){st
 
 })();
 </script>
-<style id="v300css">
+<style id="v300css">/* v301 */
 /* ===== 3.00 ===== */
 /* --- Original 9 dice: leather + gold chain sprite (blank,1..6) --- */
 .die.st-o9{background:url(o9-dice.webp) 0 0/700% 100% no-repeat transparent!important;border-color:transparent!important;border-radius:19%!important;box-shadow:0 3px 7px #0009,0 1px 0 #5a4018!important;background-clip:border-box!important;--pip:transparent}
@@ -11856,6 +11856,15 @@ small.pftl.tix-o9,.pfti.tix-o9,.a8t small.tix-o9,.k8tiv.tix-o9{display:inline-bl
 .pftg.tix-o9{background:#140c0a!important;border-color:#c9a24a!important}
 .v3ordc{display:inline-block!important;margin-left:4px;color:#e9f6ff!important;text-shadow:0 0 3px #1e7bff!important;font-weight:800}
 @media (prefers-reduced-motion:reduce){.tix-almi,.tix-lowca,.tix-rocket{animation:none}}
+#acc8b .a8t:has(small.tix){overflow:visible}
+#acc8b .a8t small.tix{animation:none!important;filter:none;font-size:9px!important;line-height:1.2;letter-spacing:.03em;font-weight:800;padding:0 4px!important;margin-top:1px;max-width:100%;box-sizing:border-box;overflow:visible;text-overflow:clip;white-space:nowrap;opacity:1!important;display:inline-block;vertical-align:top;width:max-content}
+#acc8b .a8t small.tix-almi{background-position:0 0;filter:drop-shadow(0 0 2px #ffcf33aa)}
+#acc8b .a8t small.tix-lowca{text-shadow:0 0 3px #c41e3a,0 0 6px #1e5bd855!important}
+#acc8b .a8t small.tix-rocket{text-shadow:0 0 2px #000,0 0 5px #ff9a1f!important}
+#acc8b .a8t small.tix-ordy{text-shadow:0 0 3px #1e7bff!important}
+#acc8b .a8t small.tix-o9{letter-spacing:.05em;border-width:1px;outline:none;border-radius:4px;padding:0 4px 0 3px!important;line-height:1.35}
+#acc8b .a8t small.tix::before{margin-right:2px;font-size:1em}
+
 
 /* --- unlock FX --- */
 .v3fx{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:20px;animation:v3in .35s ease-out}
@@ -12076,9 +12085,9 @@ function tnBuild(){TN={};const NT=(window.__v290&&__v290.NT)||{};const add=(k,s)
 function tiKind(s){if(!TN)tnBuild();s=String(s||'').replace(/^[^\p{L}\p{N}]+/u,'').split(' · ')[0].trim().toLowerCase();for(const k in TN)if(TN[k].has(s))return k;return ''}
 const TSEL='.pfti,small.pftl,.a8t small,.k8tiv,.pftg';
 function tiDeco(){document.querySelectorAll(TSEL).forEach(el=>{const k=el.classList.contains('lk')?'':tiKind(el.textContent),c=el.dataset.tix||'';if(k===c)return;if(c)el.classList.remove('tix','tix-'+c);if(k){el.classList.add('tix','tix-'+k);el.dataset.tix=k}else delete el.dataset.tix})}
-let tdT=0;function tiSoon(){if(tdT)return;tdT=setTimeout(()=>{tdT=0;try{tiDeco()}catch(e){}},120)}
+function tiSoon(){try{tiDeco()}catch(e){}}
 try{new MutationObserver(tiSoon).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
-setTimeout(tiSoon,500);
+setTimeout(tiSoon,0);
 
 // ---------- unlock FX (full screen) ----------
 const FXA={almi:'almi',lowca:'lowca',s800:'rocket',ordy:'ordy'};let RETRO=false;const FXQ=[];let fxBusy=false;
