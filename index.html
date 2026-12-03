@@ -3982,7 +3982,7 @@ if(typeof module!=='undefined')module.exports=api;else root.Kosci=api;
 // On for everyone since v30. ?gsi=0 hides it on this device (remembered), ?gsi=1 shows it again.
 const GSI_CFG={on:true,authDomain:''};
 // human-readable release shown in menu footer, Account tab and feedback: small fixes 1.41, 1.42…; feature releases jump to round numbers 1.40, 1.50…
-const APP_VER='3.01';
+const APP_VER='3.02';
 function appVerTxt(){let d='';try{const v=String(APP_VERSION);const dt=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),12));d=dt.toLocaleDateString({en:'en-GB',de:'de-DE',es:'es-ES'}[LANG]||'pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'})}catch(e){}
  let tw=false;try{tw=gsiInApp()}catch(e){}return 'v'+APP_VER+(d?' · '+d:'')+(tw?' · Google Play':'')}
 function appVerHTML(){return '<p class="vcount vver" translate="no">'+esc(appVerTxt())+'</p>'}
@@ -4132,7 +4132,7 @@ function pxSane(o){const b=pxBlank();if(!o||typeof o!=='object')return b;const n
  b.c.sb=Math.min(n(c.sb,1e6),b.c.gp);b.c.cb=Math.min(n(c.cb,1e6),b.c.gp);b.c.dd=n(c.dd,99999);b.c.ld=typeof c.ld==='number'&&isFinite(c.ld)?Math.max(-1,Math.min(Math.floor(c.ld),99999)):-1;b.c.tm=n(c.tm,1e9);b.c.rf=n(c.rf,100000);b.c.fl=Math.min(n(c.fl,1e5),Math.max(b.c.gp,1)*30);b.c.fp=Math.min(n(c.fp,1e5),Math.max(b.c.gp,1)*30);b.c.sa=Math.min(n(c.sa,1e5),Math.max(b.c.gp,1));b.c.ca=Math.min(n(c.ca,1e5),Math.max(b.c.gp,1));b.c.dw=Math.min(n(c.dw,1e5),Math.max(b.c.gp,1));b.c.sp=Math.min(n(c.sp,1e5),Math.max(b.c.gp,1));b.c.cg=Math.min(n(c.cg,1e5),Math.max(b.c.gp,1));
  ['ct','cp'].forEach(f=>{const s=c[f]&&typeof c[f]==='object'?c[f]:{};PF_CATS.forEach(k=>{const v=n(s[k],f==='ct'?1e6:2e9);if(v)b.c[f][k]=f==='ct'?Math.min(v,b.c.gp):Math.min(v,b.c.gp*600)})});
  b.r=(Array.isArray(o.r)?o.r:[]).filter(e=>e&&typeof e==='object'&&typeof e.s==='number'&&isFinite(e.s)&&Math.abs(e.s)<3000).slice(-20).map(e=>({d:n(e.d,99999),s:Math.round(e.s),o:e.o===1?1:e.o===2?2:0,k:e.k===5?5:6,m:e.m==='train'||e.m==='hw'||e.m==='call'||e.m==='pig'||e.m==='duel'?e.m:'classic'}));
- b.lv=pfLvOk(o.lv)||0;const eq=o.eq&&typeof o.eq==='object'?o.eq:{};b.eq.fr=pfFrOk(eq.fr);b.eq.ti=PF_TI.includes(eq.ti)||/^rk([0-9]|1[0-2])$/.test(eq.ti||'')?eq.ti:'';b.mig=o.mig?1:0;
+ b.lv=pfLvOk(o.lv)||0;const eq=o.eq&&typeof o.eq==='object'?o.eq:{};b.eq.fr=pfFrOk(eq.fr);b.eq.ti=PF_TI.includes(eq.ti)||/^rk([0-9]|1[0-2])$/.test(eq.ti||'')||/^[a-z][a-z0-9]{1,7}$/.test(typeof eq.ti==='string'?eq.ti:'')?eq.ti:'';b.eq.at=typeof eq.at==='number'&&isFinite(eq.at)&&eq.at>0?Math.min(Math.floor(eq.at),4e12):0;b.mig=o.mig?1:0;
  b.gd=(Array.isArray(o.gd)?o.gd:[]).filter(x=>typeof x==='string'&&x.length<70).slice(-40);b.fk=(Array.isArray(o.fk)?o.fk:[]).filter(x=>typeof x==='string'&&x.length<80).slice(-80);return b}
 let PX=(()=>{try{return pxSane(JSON.parse(localStorage.kpx||'null'))}catch(e){return pxBlank()}})();
 function pxSave(){try{localStorage.kpx=JSON.stringify(PX)}catch(e){}}
@@ -4164,7 +4164,7 @@ function pxMerge(o){const b=pxSane(o),a=PX.c,s=b.c;let ch=false;const mx=k=>{if(
  // after a merge the estimate for untracked old games must not double count tracked ones
  try{const g=ACV.st.g;a.pe=Math.min(a.pe,Math.max(0,g-a.gp)*250)}catch(e){}
  const key=e=>e.d+'|'+e.s+'|'+e.k+'|'+e.o,seen=new Set(PX.r.map(key));b.r.forEach(e=>{if(!seen.has(key(e))){PX.r.push(e);seen.add(key(e));ch=true}});PX.r.sort((x,y)=>x.d-y.d);PX.r=PX.r.slice(-20);
- ;(function(){const seen=new Set(PX.fk||[]);(b.fk||[]).forEach(k=>{if(!seen.has(k)){(PX.fk=PX.fk||[]).push(k);seen.add(k);ch=true}});if(PX.fk)PX.fk=PX.fk.slice(-80)})();if(!PX.eq.fr&&b.eq.fr){PX.eq.fr=b.eq.fr;ch=true}if(!PX.eq.ti&&b.eq.ti){PX.eq.ti=b.eq.ti;ch=true}if(b.mig&&!PX.mig){PX.mig=1}if(b.lv>PX.lv){PX.lv=b.lv}
+ ;(function(){const seen=new Set(PX.fk||[]);(b.fk||[]).forEach(k=>{if(!seen.has(k)){(PX.fk=PX.fk||[]).push(k);seen.add(k);ch=true}});if(PX.fk)PX.fk=PX.fk.slice(-80)})();if(b.eq.at>(PX.eq.at||0)){if(PX.eq.fr!==b.eq.fr||PX.eq.ti!==b.eq.ti)ch=true;PX.eq.fr=b.eq.fr;PX.eq.ti=b.eq.ti;PX.eq.at=b.eq.at}else{if(!PX.eq.fr&&b.eq.fr&&!(PX.eq.at>0)){PX.eq.fr=b.eq.fr;ch=true}if(!PX.eq.ti&&b.eq.ti&&!(PX.eq.at>0)){PX.eq.ti=b.eq.ti;ch=true}}if(b.mig&&!PX.mig){PX.mig=1}if(b.lv>PX.lv){PX.lv=b.lv}
  PX=pxSane(Object.assign(PX,{gd:PX.gd}));pxSave();return ch}
 function pxSig(){return JSON.stringify(PX.c)+PX.r.length}
 // ---- equipment ----
@@ -4211,7 +4211,7 @@ function pfEquip(ty,k){const lv=pfLvNow();if(k&&ty!=='ti'&&!pfHas(ty,k,lv)){toas
  if(ty==='ti'&&k){if(/^rk\d+$/.test(k)){if(!(PF_RKL[+k.slice(2)]<=lv))return false}else if(!pfHas('ti',k,lv)){toast(pfLockTxt(pfItem('ti',k)));return false}}
  if(ty==='th'){setTheme(k);return true}
  if(ty==='col'){myCol=k;localStorage.kcol=k;try{drawPickers();dcSum()}catch(e){}try{if(S&&me&&ROOM&&cli&&cli.connected){S.col=S.col||{};S.col[me]=myCol;publish()}}catch(e){}return true}
- if(ty==='fr')PX.eq.fr=k;if(ty==='ti')PX.eq.ti=k;pxSave();try{pfRoomSync()}catch(e){}try{accDirty()}catch(e){}pfPubSoon();return true}
+ if(ty==='fr')PX.eq.fr=k;if(ty==='ti')PX.eq.ti=k;PX.eq.at=Date.now();pxSave();try{pfRoomSync()}catch(e){}try{accDirty()}catch(e){}pfPubSoon();return true}
 function pfWirePanel(root,rerender){root.querySelectorAll('.pfit,.pftg').forEach(b=>b.onclick=()=>{if(pfEquip(b.dataset.ty,b.dataset.k))rerender()})}
 // ---- level-up ----
 let pfLuQ=[],pfLuT=0;
@@ -4474,7 +4474,7 @@ function applyLook(){document.querySelectorAll('#dice .die').forEach((d,i)=>{let
  d.style.setProperty('--lx',x.toFixed(1)+'px');d.style.setProperty('--ly',y.toFixed(1)+'px')})}
 setInterval(()=>{if(!animOn||document.hidden)return;const i=Math.floor(Math.random()*6);LOOK[i]=Math.random()<.3?[0,0]:[Math.random()*4.4-2.2,Math.random()*3-1.5];applyLook()},700);
 let raf=0;addEventListener('pointermove',e=>{if(!animOn||e.pointerType!=='mouse')return;ptr=[e.clientX,e.clientY];ptrT=Date.now();if(!raf)raf=requestAnimationFrame(()=>{raf=0;applyLook()})},{passive:true});
-const APP_VERSION='202612021747';
+const APP_VERSION='202612031014';
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
 async function checkVersion(){try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/APP_VERSION='(\d+)'/);
  if(m&&m[1]!==APP_VERSION&&m[1]>APP_VERSION){if(!sessionStorage['kreload_'+m[1]]){sessionStorage['kreload_'+m[1]]=1;const q=new URLSearchParams(location.search);q.set('r',m[1]);location.replace(location.pathname+'?'+q)}
@@ -11812,7 +11812,7 @@ window.__v290tap=()=>{const st=document.querySelector('#prmv .prmset');if(st){st
 
 })();
 </script>
-<style id="v300css">/* v301 */
+<style id="v300css">/* v302 *//* v301 */
 /* ===== 3.00 ===== */
 /* --- Original 9 dice: leather + gold chain sprite (blank,1..6) --- */
 .die.st-o9{background:url(o9-dice.webp) 0 0/700% 100% no-repeat transparent!important;border-color:transparent!important;border-radius:19%!important;box-shadow:0 3px 7px #0009,0 1px 0 #5a4018!important;background-clip:border-box!important;--pip:transparent}
